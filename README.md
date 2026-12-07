@@ -1,5 +1,5 @@
 # Mamak Express: System Boundary Lab
-GitHub Pages link: https://[username].github.io/[repo]/  
+GitHub Pages link: https://wshiangting.github.io/mamak-express-boundary-lab/    
 Demo video (2-3 minutes): [link]  
 Participant: Wong Shiang Ting, A227517
 
