@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTTT1113 System Analysis &amp; Design — Mamak Express System Boundary Lab</title>
+
+  <!-- Google Fonts: Inter for UI readability & JetBrains Mono for metrics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Blueprint-inspired subtle dot grid for the System Boundary Diagram Canvas */
+    .blueprint-grid {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(#cbd5e1 1px, transparent 1px),
+        radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+    }
+
+    /* Active drop-zone feedback during HTML5 drag-and-drop */
+    .drop-zone-active-in {
+      border-color: #4f46e5 !important;
+      background-color: rgba(238, 242, 255, 0.96) !important;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.22);
+    }
+
+    .drop-zone-active-out {
+      border-color: #d97706 !important;
+      background-color: rgba(254, 243, 199, 0.65) !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+    }
+
+    /* Custom sleek scrollbars for chat feed and modals */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Gentle non-punitive nudge animation for items to revisit or Predict First prompt */
+    @keyframes gentleNudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .animate-gentle-nudge {
+      animation: gentleNudge 0.35s ease-in-out 2;
+    }
+
+    /* Floating +XP reward pop animation */
+    @keyframes xpFloatUp {
+      0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+      20% { opacity: 1; transform: translateY(0) scale(1.05); }
+      80% { opacity: 1; transform: translateY(-10px) scale(1); }
+      100% { opacity: 0; transform: translateY(-18px) scale(0.95); }
+    }
+    .animate-xp-pop {
+      animation: xpFloatUp 1.5s ease-out forwards;
+    }
+
+    /* Highlight arrival animation for urgent Mid-Project Scope Creep cards */
+    @keyframes rushArrival {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.97); box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      45% { opacity: 1; transform: translateY(0) scale(1.015); box-shadow: 0 0 0 6px rgba(217, 119, 6, 0.25); }
+      100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+    .animate-rush-arrival {
+      animation: rushArrival 0.85s ease-out;
+    }
+
+    /* Subtle pulse on Socratic Coaching bar update */
+    @keyframes hintRefresh {
+      0% { opacity: 0.65; transform: translateY(2px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-hint-refresh {
+      animation: hintRefresh 0.28s ease-out;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP DASHBOARD BAR (DECLUTTERED PRODUCTION HEADER + LIVE METRICS)   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+
+      <!-- Left: Clean Course Branding & 3-Tier Difficulty Scenario Selector -->
+      <div class="flex flex-wrap items-center justify-between xl:justify-start gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <!-- Custom Inline SVG Logo: System Boundary Box -->
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-900/30 shrink-0">
+            <svg class="w-4 h-4 text-white" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 2"></rect>
+              <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 rounded-md">
+                TTTT1113 · Ch. 4
+              </span>
+              <h1 class="text-sm font-extrabold tracking-tight text-white leading-tight">
+                Mamak Express: System Boundary Lab
+              </h1>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium leading-tight mt-0.5">
+              Requirements Modeling — Scope Management &amp; Boundary Classification
+            </p>
+          </div>
+        </div>
+
+        <!-- 3-Tier Difficulty Scenario Selector -->
+        <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 max-w-full">
+          <label for="scenarioSelect" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 hidden sm:inline shrink-0">
+            Scenario:
+          </label>
+          <select id="scenarioSelect" class="bg-transparent text-xs font-semibold text-amber-300 focus:outline-none cursor-pointer pr-1 max-w-[270px] sm:max-w-none truncate">
+            <option value="level1" class="bg-slate-900 text-white">Basic (Level 1): Dine-In Minimum Viable Product (MVP)</option>
+            <option value="level2" class="bg-slate-900 text-white">Intermediate (Level 2): Sudden Delivery Boom</option>
+            <option value="level3" class="bg-slate-900 text-white">Challenging (Level 3): LHDN e-Invoice Compliance Mandate</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Right: Live 3-Metric Dashboard (Budget + Over Cap Pill, Timeline, Scope Creep), XP, "?" Tour & Sound -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+
+        <!-- Real-Time Meter 1: Project Budget (RM) + Soft Warm-Amber "Over Cap" Pill -->
+        <div id="budgetPillBox" class="flex-1 sm:flex-none min-w-[168px] bg-slate-800/80 border border-slate-700/80 rounded-xl px-2.5 py-1.5 transition-colors">
+          <div class="flex items-center justify-between text-[11px] mb-1 gap-1.5">
+            <span class="font-semibold text-slate-300 flex items-center gap-1 shrink-0">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Budget
+            </span>
+            <div class="flex items-center gap-1.5">
+              <!-- Soft Warm-Amber Non-Punitive Over Cap Badge -->
+              <span id="overCapBadge" class="hidden px-1.5 py-0.2 rounded-full text-[9px] font-extrabold uppercase tracking-wide bg-amber-300/95 text-amber-950 border border-amber-200 shadow-xs whitespace-nowrap">
+                Over Cap
+              </span>
+              <span id="budgetLabel" class="font-mono font-bold text-emerald-400 whitespace-nowrap">RM 0 / 15k</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="budgetBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Real-Time Meter 2: Timeline (Weeks) -->
+        <div class="flex-1 sm:flex-none min-w-[140px] bg-slate-800/80 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+          <div class="flex items-center justify-between text-[11px] mb-1 gap-2">
+            <span class="font-semibold text-slate-300 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Timeline
+            </span>
+            <span id="timelineLabel" class="font-mono font-bold text-emerald-400">0 / 6 wks</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="timelineBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Real-Time Meter 3: Scope Creep Risk (%) -->
+        <div class="flex-1 sm:flex-none min-w-[132px] bg-slate-800/80 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+          <div class="flex items-center justify-between text-[11px] mb-1 gap-2">
+            <span class="font-semibold text-slate-300 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              Scope Creep
+            </span>
+            <span id="riskLabel" class="font-mono font-bold text-emerald-400">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="riskBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- XP Counter & Analyst Rank -->
+        <div class="relative flex items-center gap-2 bg-gradient-to-r from-indigo-900/90 to-slate-800 border border-indigo-500/40 rounded-xl px-2.5 py-1">
+          <div class="w-6 h-6 rounded-lg bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-xs">
+            ★
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-baseline gap-1">
+              <span id="xpCounter" class="font-mono text-xs font-extrabold text-amber-300">0</span>
+              <span class="text-[9px] font-bold uppercase text-indigo-200">XP</span>
+            </div>
+            <div id="rankLabel" class="text-[10px] font-medium text-slate-300">Junior Analyst</div>
+          </div>
+          <!-- Floating XP Reward Anchor -->
+          <div id="xpPopContainer" class="pointer-events-none absolute -bottom-6 right-2"></div>
+        </div>
+
+        <!-- Circular High-Contrast "?" Onboarding Tour Button -->
+        <div class="flex items-center gap-1.5">
+          <button id="openTourBtn" type="button" title="Quick-Start 3-Step Tour" aria-label="Open 3-Step Quick-Start Guide"
+            class="w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-sm shadow-md shadow-amber-900/30 border-2 border-amber-200 flex items-center justify-center transition">
+            ?
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE PROJECT PARAMETERS BAR (VARIABLE MANIPULATION)            -->
+  <!-- ===================================================================== -->
+  <section aria-label="Project Parameters" class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Left: Parameter Controls Label + Max Budget Cap Slider -->
+      <div class="flex flex-wrap items-center gap-3 sm:gap-4 flex-1 min-w-[260px]">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+            Project Parameters
+          </span>
+          <span id="timelineTargetPill" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-semibold">
+            Target: 6 Weeks
+          </span>
+        </div>
+
+        <!-- Max Budget Cap Slider (RM 10,000 – RM 25,000) -->
+        <div class="flex items-center gap-2.5 flex-1 max-w-md bg-slate-50 border border-slate-200 rounded-xl px-3 py-1">
+          <label for="budgetCapSlider" class="text-[11px] font-bold text-slate-700 whitespace-nowrap">
+            Max Budget Cap:
+          </label>
+          <input id="budgetCapSlider" type="range" min="10000" max="25000" step="500" value="15000"
+            class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+          <span id="budgetCapValue" class="font-mono text-xs font-extrabold text-indigo-700 whitespace-nowrap min-w-[76px] text-right">
+            RM 15,000
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Simulate Mid-Project Scope Creep Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden lg:inline text-[11px] text-slate-500 font-medium">
+          Test dynamic scope crisis:
+        </span>
+        <button id="rushRequestBtn" type="button"
+          class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-slate-950 text-xs font-extrabold shadow-sm border border-amber-600/30 transition flex items-center gap-1.5">
+          <span>⚡</span>
+          <span id="rushBtnLabel">Client Rush Request</span>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE: SIDE-BY-SIDE CLIENT CHAT & SYSTEM BOUNDARY CANVAS     -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- =================================================================== -->
+    <!-- 2. LEFT PANEL: CLIENT SCENARIO CHAT (ENCIK FARID)                   -->
+    <!-- =================================================================== -->
+    <section class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden lg:h-[calc(100vh-124px)]">
+
+      <!-- Chat Header: Stakeholder Persona -->
+      <div class="px-3.5 py-2.5 bg-gradient-to-r from-amber-50 via-white to-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <!-- Custom Inline SVG Avatar: Encik Farid -->
+          <div class="relative shrink-0">
+            <div class="w-10 h-10 rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center overflow-hidden">
+              <svg class="w-8 h-8" width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Shirt / Apron -->
+                <path d="M12 60c0-11 9-18 20-18s20 7 20 18" fill="#0f766e" />
+                <path d="M24 44h16v16H24z" fill="#f59e0b" />
+                <!-- Face -->
+                <circle cx="32" cy="26" r="13" fill="#d99b66" />
+                <!-- Kopiah-inspired cap -->
+                <path d="M19 22c0-8 6-13 13-13s13 5 13 13H19z" fill="#1e293b" />
+                <!-- Eyes & Friendly Mustache -->
+                <circle cx="27" cy="26" r="1.8" fill="#1e293b" />
+                <circle cx="37" cy="26" r="1.8" fill="#1e293b" />
+                <path d="M26 32c3-2 9-2 12 0" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M28 34.5c2 1.8 6 1.8 8 0" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" title="Online"></span>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 leading-tight">Encik Farid</h2>
+            <p class="text-[11px] text-slate-500 font-medium">Mamak Express Owner · Client</p>
+          </div>
+        </div>
+
+        <!-- Pending Request Counter Badge -->
+        <span id="pendingBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+          6 Pending
+        </span>
+      </div>
+
+      <!-- Chat Feed & Interactive Request Cards (Duplicate Goal Banner Removed) -->
+      <div id="chatScrollArea" class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3 bg-slate-50/60">
+
+        <!-- Intro Stakeholder Message Bubble -->
+        <div class="flex items-start gap-2.5">
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm text-xs text-slate-700 leading-relaxed max-w-[96%]">
+            <p id="clientIntroText" class="font-medium text-slate-800">
+              "Assalamualaikum, Analyst! Build my <strong>Dine-In Minimum Viable Product (MVP)</strong> within <strong>6 Weeks</strong> on a <strong class="live-budget-cap">RM 15,000</strong> budget—decide what sits <strong>INSIDE</strong> vs. <strong>OUTSIDE</strong> our boundary!"
+            </p>
+            <span class="block text-[10px] text-slate-400 mt-1 font-medium">Encik Farid · Just now</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Request Cards Container -->
+        <div id="requestCardsList" class="space-y-2">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Dynamic Client Reaction Chat Log (Appears after validation or rush alerts) -->
+        <div id="clientReactionLog" class="space-y-2 pt-1"></div>
+
+      </div>
+
+      <!-- Left Panel Footer Hint -->
+      <div class="px-3.5 py-2 bg-white border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
+        <span>💡 Drag cards right or tap quick buttons</span>
+        <button id="recallAllBtn" type="button" class="text-indigo-600 hover:text-indigo-800 font-semibold transition">
+          Recall All
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. RIGHT PANEL: INTERACTIVE SYSTEM BOUNDARY & UML DIAGRAM CANVAS    -->
+    <!-- =================================================================== -->
+    <section class="lg:col-span-7 xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+
+      <!-- Canvas Header & Action Toolbar (Redundant Subtitle Removed) -->
+      <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-sm font-bold text-slate-900">
+            System Boundary Diagram Canvas
+          </h2>
+          <span id="placementProgressPill" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            0 / 6 Placed
+          </span>
+        </div>
+
+        <!-- Canvas Toolbar Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Bright Pill: "💡 Ch. 4 Visual Rules" next to Reset -->
+          <button id="openGuideBtn" type="button" title="Open Ch. 4 Visual Rules Cheat Sheet"
+            class="px-3 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold shadow-xs transition flex items-center gap-1">
+            <span>💡</span>
+            <span>Ch. 4 Visual Rules</span>
+          </button>
+
+          <button id="resetBtn" type="button"
+            class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            Reset
+          </button>
+
+          <button id="validateBtn" type="button"
+            class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold shadow-sm shadow-indigo-200 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Validate Boundary
+          </button>
+        </div>
+      </div>
+
+      <!-- ZERO-CLICK "RULE OF THUMB" STRIP RIGHT ABOVE THE BOUNDARY CANVAS -->
+      <div class="px-4 py-1.5 bg-indigo-50/90 border-b border-indigo-200/80 text-[11px] text-indigo-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+            Rule of Thumb
+          </span>
+          <p class="font-medium leading-snug">
+            <strong class="text-indigo-900">Inside Boundary</strong> = Core Use Cases our software executes
+            <span class="mx-1 text-indigo-400 font-bold">|</span>
+            <strong class="text-amber-900">Outside</strong> = External Actors, 3rd-party APIs &amp; unapproved scope.
+          </p>
+        </div>
+      </div>
+
+      <!-- Non-blocking Inline Status / Validation Alert Banner (With Adaptive Progression Hint) -->
+      <div id="alertBanner" class="hidden px-4 py-2 border-b text-xs flex items-start justify-between gap-3 transition-all">
+        <div class="flex items-start gap-2">
+          <span id="alertIcon" class="text-base leading-none mt-0.5"></span>
+          <div>
+            <p id="alertTitle" class="font-bold"></p>
+            <p id="alertMessage" class="text-[11px] mt-0.5 opacity-90"></p>
+            <p id="alertAdaptiveHint" class="hidden text-[11px] mt-1 font-bold flex items-center gap-1.5"></p>
+          </div>
+        </div>
+        <button id="dismissAlertBtn" type="button" class="text-xs font-bold opacity-60 hover:opacity-100 px-1.5 py-0.5 rounded" aria-label="Dismiss notification">
+          ✕
+        </button>
+      </div>
+
+      <!-- Interactive Blueprint Diagram Viewport (Blurs with blur-md during Quick Recall Quiz) -->
+      <div id="boundaryCanvasViewport" class="flex-1 p-3 sm:p-3.5 blueprint-grid flex flex-col gap-2.5 transition-all duration-300">
+
+        <!-- ================================================================= -->
+        <!-- INTERACTIVE BOUNDARY CARDS VIEW                                   -->
+        <!-- ================================================================= -->
+        <div id="boundaryCardsView" class="flex flex-col gap-2.5">
+
+          <!-- OUTER PERIMETER ZONE: EXTERNAL ENVIRONMENT -->
+          <div id="externalDropZone"
+            data-zone="external"
+            class="rounded-2xl border-2 border-dashed border-amber-400/90 bg-amber-50/40 p-3 transition-all duration-200 flex flex-col gap-2.5 relative">
+
+            <!-- Outer Zone Label Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900">
+                <!-- UML Actor Stick Figure Mini SVG -->
+                <svg class="w-3.5 h-3.5 text-amber-700 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="5" r="2.5"></circle>
+                  <path stroke-linecap="round" d="M12 7.5v7m-4-4h8m-4 4l-3.5 5m3.5-5l3.5 5"></path>
+                </svg>
+                <span class="text-[11px] font-extrabold tracking-wide uppercase">
+                  External Environment (Out-of-Scope / External Actors)
+                </span>
+              </div>
+              <span id="externalCountLabel" class="text-[11px] font-semibold text-amber-800/80 bg-white/80 px-2 py-0.5 rounded-full border border-amber-200">
+                0 items outside
+              </span>
+            </div>
+
+            <!-- Cards Dropped in External Environment -->
+            <div id="externalCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 min-h-[46px]">
+              <!-- Empty state placeholder injected by JS -->
+            </div>
+
+            <!-- INNER CENTRAL ROUNDED RECTANGLE: SYSTEM BOUNDARY -->
+            <div id="inScopeDropZone"
+              data-zone="in-scope"
+              class="rounded-2xl border-[3px] border-indigo-600 bg-white/95 shadow-md shadow-indigo-900/5 p-3 transition-all duration-200 flex flex-col gap-2 relative">
+
+              <!-- UML System Boundary Title Header -->
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-1.5">
+                <div class="inline-flex items-center gap-2">
+                  <!-- UML Use Case Oval Mini Badge -->
+                  <span class="w-6 h-4 rounded-full bg-indigo-100 border-2 border-indigo-600 flex items-center justify-center shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                  </span>
+                  <h3 id="boundaryBoxTitle" class="text-xs font-extrabold tracking-wide uppercase text-indigo-950">
+                    MAMAK EXPRESS SYSTEM BOUNDARY (In-Scope Use Cases)
+                  </h3>
+                </div>
+                <span id="inScopeCountLabel" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+                  0 use cases inside
+                </span>
+              </div>
+
+              <!-- Cards Dropped Inside System Boundary -->
+              <div id="inScopeCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 min-h-[90px] content-start">
+                <!-- Empty state placeholder injected by JS -->
+              </div>
+
+            </div>
+            <!-- END INNER SYSTEM BOUNDARY -->
+
+          </div>
+          <!-- END OUTER PERIMETER -->
+
+          <!-- =============================================================== -->
+          <!-- INSTANT SOCRATIC MICRO-COACHING BAR (DURING PLACEMENT)          -->
+          <!-- =============================================================== -->
+          <div id="socraticCoachingBar"
+            class="rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-amber-50/50 px-3 py-2 shadow-xs flex items-start gap-2.5 transition-all">
+            <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">
+                  Analyst Coaching Hint
+                </span>
+                <span id="coachingItemBadge" class="hidden px-1.5 py-0.2 rounded bg-white border border-indigo-200 text-[10px] font-bold text-slate-700 truncate max-w-[260px]">
+                </span>
+              </div>
+              <p id="coachingHintText" class="text-xs text-slate-700 font-medium leading-snug mt-0.5">
+                Move any request card into either zone to receive a real-time Socratic question.
+              </p>
+            </div>
+          </div>
+
+        </div>
+        <!-- END INTERACTIVE BOUNDARY CARDS VIEW -->
+
+        <!-- ================================================================= -->
+        <!-- ONE-CLICK STANDARD UML USE CASE DIAGRAM VIEW (POST-VALIDATION)    -->
+        <!-- ================================================================= -->
+        <section id="umlDiagramPanel" class="hidden bg-white rounded-2xl border-2 border-indigo-300 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
+                UML 2.5 Standard
+              </span>
+              <h3 class="text-xs sm:text-sm font-extrabold">
+                Generated UML Use Case Diagram
+              </h3>
+            </div>
+            <button id="umlBackToCardsBtn" type="button"
+              class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 transition">
+              ← Back to Boundary Cards
+            </button>
+          </div>
+
+          <!-- Legend Strip -->
+          <div class="px-4 py-1.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <span class="w-4 h-2.5 rounded-full border-2 border-indigo-600 bg-indigo-50 inline-block"></span>
+              In-Scope Use Case (Oval)
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <span class="w-3.5 h-3.5 border-2 border-slate-700 bg-white inline-block rounded-xs"></span>
+              System Boundary Box
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <span class="text-slate-700 font-bold">웃</span>
+              External Actor / System
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-amber-800">
+              <span class="w-3.5 h-2.5 rounded-full border-2 border-dashed border-amber-500 bg-amber-100 inline-block"></span>
+              Gentle Warning (Revisit Placement)
+            </span>
+          </div>
+
+          <!-- Dynamic SVG UML Diagram Stage -->
+          <div id="umlSvgContainer" class="p-3 sm:p-4 bg-white overflow-x-auto flex items-center justify-center">
+            <!-- Populated dynamically by renderUmlUseCaseDiagram() -->
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- MANDATORY "PREDICT FIRST" SELECTOR PANEL (COMPACT FIT)            -->
+        <!-- ================================================================= -->
+        <section id="predictFirstPanel"
+          aria-labelledby="predictFirstHeading"
+          class="bg-white rounded-2xl border-2 border-indigo-200 p-3 shadow-sm transition-all duration-200">
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold uppercase tracking-wider">
+                Predict First
+              </span>
+              <h3 id="predictFirstHeading" class="text-xs sm:text-sm font-extrabold text-slate-900">
+                Before validating, predict the outcome of YOUR card placements:
+              </h3>
+            </div>
+            <span id="predictionBonusTag" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+              +25 Bonus XP if accurate
+            </span>
+          </div>
+
+          <!-- Inline Friendly Prompt (Shown when user clicks Validate without predicting) -->
+          <div id="predictInlinePrompt" class="hidden mb-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-center gap-2">
+            <span class="text-sm leading-none">🧭</span>
+            <p class="font-medium leading-snug">
+              <strong class="font-bold">Pause &amp; Predict First!</strong> Pick Option A, B, or C below before validating.
+            </p>
+          </div>
+
+          <!-- 3 Accessible Prediction Option Cards -->
+          <div id="predictionOptionsGroup" role="radiogroup" aria-labelledby="predictFirstHeading" class="grid grid-cols-1 gap-1.5">
+
+            <!-- Option A -->
+            <label data-prediction="balanced"
+              class="prediction-option group flex items-start gap-2.5 px-2.5 py-2 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition-all">
+              <input type="radio" name="boundaryPrediction" value="balanced" class="mt-0.5 accent-indigo-600 w-4 h-4 shrink-0 cursor-pointer" />
+              <div class="text-xs leading-snug">
+                <span class="inline-block font-extrabold text-indigo-700 mr-1">Option A:</span>
+                <span class="font-semibold text-slate-800">
+                  Optimal Boundary — My placement keeps core features inside and external/extra items outside (within budget &amp; time).
+                </span>
+              </div>
+            </label>
+
+            <!-- Option B -->
+            <label data-prediction="over-scoped"
+              class="prediction-option group flex items-start gap-2.5 px-2.5 py-2 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition-all">
+              <input type="radio" name="boundaryPrediction" value="over-scoped" class="mt-0.5 accent-indigo-600 w-4 h-4 shrink-0 cursor-pointer" />
+              <div class="text-xs leading-snug">
+                <span class="inline-block font-extrabold text-indigo-700 mr-1">Option B:</span>
+                <span class="font-semibold text-slate-800">
+                  Scope Creep Overrun — My placement pulls external systems or unapproved traps inside, inflating budget and time.
+                </span>
+              </div>
+            </label>
+
+            <!-- Option C -->
+            <label data-prediction="under-scoped"
+              class="prediction-option group flex items-start gap-2.5 px-2.5 py-2 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition-all">
+              <input type="radio" name="boundaryPrediction" value="under-scoped" class="mt-0.5 accent-indigo-600 w-4 h-4 shrink-0 cursor-pointer" />
+              <div class="text-xs leading-snug">
+                <span class="inline-block font-extrabold text-indigo-700 mr-1">Option C:</span>
+                <span class="font-semibold text-slate-800">
+                  Incomplete Core System — My placement leaves essential business workflows outside, so the core system cannot function.
+                </span>
+              </div>
+            </label>
+
+          </div>
+
+          <!-- Footer Row inside Predict First Panel -->
+          <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <p id="predictStatusHint" class="text-[11px] text-slate-500 font-medium">
+              Select a prediction above, then click <strong>Validate Boundary</strong>.
+            </p>
+            <button id="validateFromPredictBtn" type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>Validate Boundary</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- DIAGNOSTIC BREAKDOWN, UML TOGGLE & QUICK RECALL ACTION PANEL      -->
+        <!-- ================================================================= -->
+        <div id="diagnosticPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3">
+
+          <!-- Prediction vs. Reality Reveal Box (Top of Audit Panel) -->
+          <div id="predictionRevealBox" class="rounded-xl border-2 p-3 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span id="revealIcon" class="text-base leading-none"></span>
+                <h4 id="revealHeading" class="text-xs sm:text-sm font-extrabold"></h4>
+              </div>
+              <span id="revealBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+            </div>
+
+            <!-- Compact Side-by-Side Comparison Pills -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 text-[11px]">
+              <div class="rounded-lg bg-white/80 border border-slate-200/80 px-2.5 py-1.5">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Your Prediction</span>
+                <span id="revealPredictedText" class="font-bold text-slate-800"></span>
+              </div>
+              <div class="rounded-lg bg-white/80 border border-slate-200/80 px-2.5 py-1.5">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Actual Boundary Reality</span>
+                <span id="revealRealityText" class="font-bold text-slate-900"></span>
+              </div>
+            </div>
+
+            <!-- 1–2 Friendly, Encouraging Sentences Explaining WHY -->
+            <p id="revealExplanation" class="text-xs leading-relaxed font-medium"></p>
+          </div>
+
+          <!-- Automated Boundary Audit Header + UML Toggle + Quick Recall & Study Note Button -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-800 flex items-center gap-2">
+              <span>📋</span> Automated Boundary Audit Report
+            </h3>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <!-- One-Click Standard UML Use Case Diagram Toggle Button -->
+              <button id="toggleUmlBtn" type="button"
+                class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5">
+                <span>📐</span>
+                <span id="toggleUmlBtnText">View UML Use Case Diagram</span>
+              </button>
+
+              <!-- Step 5: Quick Recall & Study Note Button -->
+              <button id="openRecallBtn" type="button"
+                class="px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold shadow-xs transition flex items-center gap-1.5">
+                <span>🧠</span>
+                <span id="openRecallBtnText">Quick Recall &amp; Study Note</span>
+              </button>
+
+              <span id="auditScorePill" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+
+              <button id="nextLevelBtn" type="button" class="hidden px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Next Scenario →
+              </button>
+            </div>
+          </div>
+
+          <div id="diagnosticList" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            <!-- Populated dynamically with supportive diagnostic rationales & "See Ch. 4 Visual Rule →" links -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 3-STEP WELCOME ONBOARDING TOUR MODAL (CONCISE 1-SENTENCE STEPS)       -->
+  <!-- ===================================================================== -->
+  <div id="onboardingModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden flex flex-col">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+            TTTT1113 · Quick-Start Guide
+          </span>
+          <h3 id="tourTitle" class="text-base font-extrabold text-white leading-tight">
+            Mamak Express Boundary Lab
+          </h3>
+        </div>
+        <button id="skipTourTopBtn" type="button"
+          class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold transition shrink-0">
+          Skip Tour
+        </button>
+      </div>
+
+      <!-- Step Progress Indicator Dots -->
+      <div class="px-5 pt-3.5 flex items-center justify-between gap-2">
+        <span id="tourStepCounter" class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+          Step 1 of 3
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-tour-dot="0" class="tour-dot w-7 h-2 rounded-full bg-indigo-600 transition-all" aria-label="Go to step 1"></button>
+          <button type="button" data-tour-dot="1" class="tour-dot w-2.5 h-2 rounded-full bg-slate-200 transition-all" aria-label="Go to step 2"></button>
+          <button type="button" data-tour-dot="2" class="tour-dot w-2.5 h-2 rounded-full bg-slate-200 transition-all" aria-label="Go to step 3"></button>
+        </div>
+      </div>
+
+      <!-- Step Body (Swapped cleanly via JS) -->
+      <div id="tourStepBody" class="px-5 py-4">
+        <!-- Populated dynamically by renderTourStep() -->
+      </div>
+
+      <!-- Modal Footer Controls -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button id="tourBackBtn" type="button"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+          ← Back
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="skipTourFooterBtn" type="button"
+            class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-800 text-xs font-semibold transition">
+            Skip Tour
+          </button>
+          <button id="tourNextBtn" type="button"
+            class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+            Next Step →
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VISUALIZED "💡 CH. 4 VISUAL RULES" MODAL + 3-COLOR FEEDBACK LEGEND    -->
+  <!-- ===================================================================== -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">TTTT1113 · Chapter 4 Visual Cheat Sheet</span>
+          <h3 id="guideModalTitle" class="text-base font-extrabold text-white">
+            💡 System Boundary &amp; Scope Visual Rules
+          </h3>
+        </div>
+        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close visual rules">
+          <svg class="w-5 h-5" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Visual Diagram Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3.5">
+
+        <!-- Clean Visual Side-by-Side UML System Boundary Diagram -->
+        <div class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-4">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 text-center mb-2">
+            Visual Blueprint: How to Classify System Boundary Entities
+          </p>
+
+          <svg viewBox="0 0 680 235" class="w-full h-auto block" role="img" aria-label="Visual diagram showing Stick Figure Human Actors and Cloud External APIs outside a rectangular System Boundary containing oval Use Cases">
+            <!-- Outer External Zone Background -->
+            <rect x="6" y="6" width="668" height="223" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+            <text x="20" y="26" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#92400e">EXTERNAL ENVIRONMENT (OUTSIDE)</text>
+
+            <!-- LEFT: Human Primary Actor Stick Figure -->
+            <g transform="translate(62, 74)">
+              <circle cx="0" cy="0" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" />
+              <line x1="0" y1="11" x2="0" y2="38" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="-16" y1="21" x2="16" y2="21" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="0" y1="38" x2="-13" y2="56" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="0" y1="38" x2="13" y2="56" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+              <text x="0" y="74" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="800" fill="#0f172a">Human Actor</text>
+              <text x="0" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#64748b">(Cashier / Chef)</text>
+            </g>
+
+            <!-- Association Lines: Human Actor -> In-Scope Use Cases -->
+            <line x1="82" y1="95" x2="225" y2="85" stroke="#475569" stroke-width="1.8" />
+            <line x1="82" y1="102" x2="225" y2="145" stroke="#475569" stroke-width="1.8" />
+
+            <!-- CENTER: Rectangular System Boundary Box -->
+            <rect x="190" y="34" width="280" height="178" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="3" />
+            <rect x="190" y="34" width="280" height="26" rx="10" fill="#4f46e5" />
+            <text x="330" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="800" fill="#ffffff">SYSTEM BOUNDARY (IN-SCOPE)</text>
+
+            <!-- Oval Use Case 1 -->
+            <ellipse cx="330" cy="92" rx="106" ry="22" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+            <text x="330" y="90" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#1e1b4b">Calculate Table Bill</text>
+            <text x="330" y="103" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#4338ca">Core Use Case We Build</text>
+
+            <!-- Oval Use Case 2 -->
+            <ellipse cx="330" cy="148" rx="106" ry="22" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+            <text x="330" y="146" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#1e1b4b">Route Kitchen Ticket</text>
+            <text x="330" y="159" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#4338ca">Executed by Our Software</text>
+
+            <!-- Boundary Caption -->
+            <text x="330" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#4f46e5">✓ Fits Minimum Viable Product (MVP)</text>
+
+            <!-- Association Line: Use Case -> External Cloud API -->
+            <line x1="436" y1="92" x2="520" y2="84" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" />
+
+            <!-- RIGHT TOP: External 3rd-Party Cloud API -->
+            <g transform="translate(520, 44)">
+              <rect x="0" y="0" width="136" height="68" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+              <path d="M52 24a8 8 0 0115-3 6 6 0 019 5.5 5.5 5.5 0 01-1 10.9H51a6.5 6.5 0 011-13.4z" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+              <text x="68" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#92400e">3rd-Party Cloud API</text>
+              <text x="68" y="61" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" fill="#b45309">Maybank / Grab / LHDN</text>
+            </g>
+
+            <!-- RIGHT BOTTOM: Scope Creep Trap (Deferred Outside) -->
+            <g transform="translate(520, 128)">
+              <rect x="0" y="0" width="136" height="68" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3" />
+              <text x="68" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#9a3412">⚡ Scope Creep Trap</text>
+              <text x="68" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#c2410c">RotiCoin / AI Camera</text>
+              <rect x="22" y="46" width="92" height="15" rx="7" fill="#ffedd5" />
+              <text x="68" y="56.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" fill="#9a3412">Keep Outside (Defer)</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 3 Compact Visual Quick-Check Pills -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+            <div class="font-extrabold text-indigo-950 mb-0.5 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span>
+              1. Inside = We Build It
+            </div>
+            <p class="text-[11px] text-slate-700 leading-snug">
+              Core <strong>Minimum Viable Product (MVP)</strong> Use Cases coded &amp; hosted by our team.
+            </p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-extrabold text-amber-950 mb-0.5 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+              2. Outside = External APIs
+            </div>
+            <p class="text-[11px] text-slate-700 leading-snug">
+              Banks, delivery networks, telcos &amp; LHDN servers interact <em>across</em> the boundary.
+            </p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-amber-300">
+            <div class="font-extrabold text-amber-950 mb-0.5 flex items-center gap-1.5">
+              <span>⚡</span>
+              3. Block Scope Creep
+            </div>
+            <p class="text-[11px] text-slate-700 leading-snug">
+              Unapproved flashy features blow RM Budget &amp; Timeline—keep them outside!
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button id="closeGuideFooterBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+            Got It — Back to Canvas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STEP 5: QUICK RECALL & COPYABLE CHAPTER 4 STUDY NOTE MODAL            -->
+  <!-- ===================================================================== -->
+  <div id="recallModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="recallModalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+            Step 5 · Active Memory Check (+50 XP)
+          </span>
+          <h3 id="recallModalTitle" class="text-base font-extrabold text-white leading-tight">
+            🧠 Quick Recall &amp; Study Note
+          </h3>
+        </div>
+        <button id="closeRecallBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Close Quick Recall">
+          <svg class="w-5 h-5" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4">
+
+        <!-- Phase A: 2 Short Multiple-Choice Recall Questions (Canvas Blurred Behind) -->
+        <div id="recallQuizPhase" class="space-y-3.5">
+          <div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 flex items-center gap-2">
+            <span>🔒</span>
+            <p class="font-medium">
+              Canvas is temporarily blurred—answer 2 quick recall questions from memory to unlock your <strong>TTTT1113 Chapter 4 Study Card (+50 XP)</strong>!
+            </p>
+          </div>
+
+          <div id="recallQuestionsContainer" class="space-y-3">
+            <!-- Populated dynamically per scenario -->
+          </div>
+
+          <!-- Inline gentle reminder if either question is unanswered -->
+          <div id="recallIncompleteMsg" class="hidden px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold">
+            💡 Please choose an answer for both questions to unlock your revision summary card.
+          </div>
+
+          <div class="pt-1 flex items-center justify-end gap-2">
+            <button id="cancelRecallBtn" type="button"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+              Cancel
+            </button>
+            <button id="submitRecallBtn" type="button"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+              Check Recall &amp; Unlock Study Note →
+            </button>
+          </div>
+        </div>
+
+        <!-- Phase B: Recall Feedback + Copyable TTTT1113 Ch. 4 Revision Summary Card (Canvas Unblurred) -->
+        <div id="recallResultPhase" class="hidden space-y-3.5">
+
+          <!-- Supportive Score Banner -->
+          <div id="recallScoreBanner" class="rounded-xl border-2 p-3 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Brief Answer Key Review -->
+          <div id="recallReviewList" class="space-y-2 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Copyable TTTT1113 Chapter 4 Revision Summary Card -->
+          <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  TTTT1113 · Ch. 4 Study Card
+                </span>
+                <span class="text-xs font-extrabold text-indigo-950">Exam Revision Summary</span>
+              </div>
+              <button id="copyStudyNoteBtn" type="button"
+                class="px-3 py-1 rounded-lg bg-white hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-300 text-xs font-extrabold shadow-xs transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="copyStudyNoteLabel">Copy Note</span>
+              </button>
+            </div>
+
+            <pre id="studyNoteText" class="whitespace-pre-wrap font-sans text-xs text-slate-800 bg-white border border-indigo-100 rounded-xl p-3 leading-relaxed select-all"></pre>
+          </div>
+
+          <div class="pt-1 flex items-center justify-end gap-2">
+            <button id="finishRecallBtn" type="button"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+              Done — Return to Lab
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SIMULATOR LOGIC (VANILLA JAVASCRIPT — SELF-CONTAINED)                 -->
+  <!-- ===================================================================== -->
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // CONCISE 3-STEP QUICK-START ONBOARDING TOUR (MAX 1 SHORT SENTENCE EACH)
+    // =========================================================================
+    const TOUR_STEPS = [
+      {
+        title: '1. Classify Requests',
+        badge: 'Drag or Tap',
+        description:
+          'Drag or tap Encik Farid’s cards into the <strong>System Boundary</strong> (internal) or <strong>External Environment</strong> (outside).',
+        accentBg: 'bg-indigo-50 border-indigo-200',
+        iconSvg: `
+          <svg class="w-9 h-9 text-indigo-600" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3" stroke-dasharray="3 2"></rect>
+            <rect x="7" y="8" width="10" height="8" rx="2" fill="#e0e7ff" stroke="#4f46e5"></rect>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 12h4m-2-2v4"></path>
+          </svg>
+        `
+      },
+      {
+        title: '2. Watch Limits & Predict First',
+        badge: 'Budget · Timeline · Predict',
+        description:
+          'Watch your live <strong>Budget</strong>, <strong>Timeline</strong>, and <strong>Scope Creep</strong> meters, then pick a <strong>Predict First</strong> option.',
+        accentBg: 'bg-amber-50 border-amber-200',
+        iconSvg: `
+          <svg class="w-9 h-9 text-amber-600" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <circle cx="12" cy="12" r="2" fill="#f59e0b"></circle>
+          </svg>
+        `
+      },
+      {
+        title: '3. Validate, UML & Quick Recall',
+        badge: 'Coaching · UML · Study Note',
+        description:
+          'Click <strong>Validate Boundary</strong> for instant coaching, view your <strong>UML Diagram</strong>, and unlock your <strong>Study Card</strong>.',
+        accentBg: 'bg-emerald-50 border-emerald-200',
+        colorKeyHtml: `
+          <div class="mt-2.5 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 space-y-1.5 text-[11px]">
+            <div class="flex items-start gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 mt-1"></span>
+              <p class="text-slate-700 leading-snug">
+                <strong class="text-emerald-800">Teal / Green:</strong> Accurate boundary placement &amp; metrics within target cap.
+              </p>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0 mt-1"></span>
+              <p class="text-slate-700 leading-snug">
+                <strong class="text-amber-900">Warm Amber / Orange:</strong> Supportive coaching alert (misplaced item, prediction mismatch, or Over Cap).
+              </p>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0 mt-1"></span>
+              <p class="text-slate-700 leading-snug">
+                <strong class="text-indigo-900">Indigo / Purple:</strong> Internal System Boundary scope &amp; analytical guidance.
+              </p>
+            </div>
+          </div>
+        `,
+        iconSvg: `
+          <svg class="w-9 h-9 text-emerald-600" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <ellipse cx="12" cy="12" rx="9" ry="5" stroke-dasharray="2 2" opacity="0.45"></ellipse>
+          </svg>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // PREDICT FIRST METADATA
+    // =========================================================================
+    const PREDICTION_META = {
+      balanced: {
+        code: 'Option A',
+        shortLabel: 'Balanced Scope (Internal inside, External & traps outside)'
+      },
+      'over-scoped': {
+        code: 'Option B',
+        shortLabel: 'Over-Scoped (External APIs / traps pulled inside → Scope Creep)'
+      },
+      'under-scoped': {
+        code: 'Option C',
+        shortLabel: 'Incomplete System (Core workflows left outside boundary)'
+      }
+    };
+
+    // =========================================================================
+    // 3-TIER MALAYSIAN CRISIS SCENARIOS (PUNCHY <12-WORD CARDS + RECALL QUIZ)
+    // =========================================================================
+    const SCENARIOS = {
+      level1: {
+        id: 'level1',
+        tierName: 'Basic (Level 1)',
+        title: 'Basic (Level 1): Dine-In Minimum Viable Product (MVP)',
+        umlSystemName: 'Mamak Express Dine-In System',
+        primaryActors: ['Cashier / Waiter', 'Kitchen Staff'],
+        nextLevel: 'level2',
+        nextLabel: 'Try Intermediate (Level 2) →',
+        boundaryTitle: 'MAMAK EXPRESS DINE-IN SYSTEM BOUNDARY (In-Scope Use Cases)',
+        budgetLimit: 15000,
+        timelineLimit: 6,
+        clientIntro:
+          '"Assalamualaikum, Analyst! Build my <strong>Dine-In Minimum Viable Product (MVP)</strong> within <strong>6 Weeks</strong> on a <strong class="live-budget-cap">RM 15,000</strong> budget—decide what sits <strong>INSIDE</strong> vs. <strong>OUTSIDE</strong> our boundary!"',
+        items: [
+          {
+            id: 'l1-bill',
+            title: 'Calculate Roti Canai & Teh Tarik Bill',
+            quote: '"Auto-calculate Roti Canai, Teh Tarik, and SST for every table."',
+            categoryHint: 'Core Billing',
+            cost: 3500,
+            weeks: 1.5,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Is calculating table totals and SST a core task executed directly by Mamak Express’s own POS code?',
+            explanation: 'In-Scope Use Case: Calculating order totals and SST is a core internal function performed directly by the Mamak Express POS.'
+          },
+          {
+            id: 'l1-kitchen',
+            title: 'Send Order to Kitchen Display',
+            quote: '"Route confirmed dine-in orders straight to the kitchen screen."',
+            categoryHint: 'Kitchen Flow',
+            cost: 4500,
+            weeks: 2.0,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Does routing dine-in tickets to the kitchen screen belong to the core Ordering & Kitchen software we are building?',
+            explanation: 'In-Scope Use Case: Transmitting dine-in tickets to the Kitchen Display is a primary functional requirement inside our boundary.'
+          },
+          {
+            id: 'l1-bank',
+            title: 'Maybank QR / Credit Card Bank Approval',
+            quote: '"Maybank verifies customer funds and approves DuitNow QR payments."',
+            categoryHint: 'Payment Gateway',
+            cost: 8500,
+            weeks: 3.5,
+            riskWeight: 30,
+            correctZone: 'external',
+            isScopeCreepTrap: false,
+            socraticHint: 'Does our restaurant team write and host the bank’s approval engine, or interface with an external bank?',
+            explanation: 'External System: Bank verification & card approval run on Maybank/PayNet (an External System Actor), not inside our software.'
+          },
+          {
+            id: 'l1-grab',
+            title: 'GrabFood Rider GPS Tracking',
+            quote: '"Track GrabFood riders\' live highway GPS before stall pickup."',
+            categoryHint: 'Delivery Logistics',
+            cost: 9000,
+            weeks: 4.0,
+            riskWeight: 35,
+            correctZone: 'external',
+            isScopeCreepTrap: false,
+            socraticHint: 'Who runs GrabFood’s rider GPS network, and does Level 1 cover delivery or strictly Dine-In?',
+            explanation: 'External / Out-of-Scope: Level 1 is strictly a Dine-In Minimum Viable Product (MVP), and rider GPS belongs to GrabFood.'
+          },
+          {
+            id: 'l1-report',
+            title: 'Generate Daily Sales Report',
+            quote: '"Summarize daily restaurant sales and top dishes after closing."',
+            categoryHint: 'Analytics',
+            cost: 3000,
+            weeks: 1.5,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Since our POS stores every table bill, is summarizing daily sales an internal software capability?',
+            explanation: 'In-Scope Use Case: Aggregating stored restaurant transactions into a daily sales summary is an internal management Use Case.'
+          },
+          {
+            id: 'l1-blockchain',
+            title: 'Build Custom Mamak Loyalty Blockchain Coin',
+            quote: '"Build our own \'RotiCoin\' Web3 crypto blockchain inside this app!"',
+            categoryHint: 'Web3 Pitch',
+            cost: 25000,
+            weeks: 8.0,
+            riskWeight: 65,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            socraticHint: 'Does building a custom crypto coin solve dine-in ordering chaos, or is it classic scope creep?',
+            explanation: 'Scope Creep Trap (Keep Outside): A custom blockchain coin explodes both budget and timeline with complexity unrelated to the MVP.'
+          }
+        ],
+        rushRequests: [
+          {
+            id: 'l1-rush-ai-face',
+            title: 'Add AI Facial Recognition VIP Greeting',
+            quote: '"Add AI facial recognition cameras to greet VIP diners!"',
+            categoryHint: '⚡ Rush Request',
+            cost: 16000,
+            weeks: 5.5,
+            riskWeight: 55,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            isRushRequest: true,
+            socraticHint: 'What happens to your 6-week launch and RM budget if you absorb an unplanned AI camera project now?',
+            explanation: 'Mid-Project Scope Creep (Keep Outside): Unplanned AI facial recognition shatters the 6-week sprint and budget cap.'
+          },
+          {
+            id: 'l1-rush-acct',
+            title: 'Integrate 3rd-Party Accounting Sync',
+            quote: '"Build an external accounting firm\'s SQL ledger inside our POS!"',
+            categoryHint: '⚡ Rush Request',
+            cost: 9500,
+            weeks: 3.5,
+            riskWeight: 35,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            isRushRequest: true,
+            socraticHint: 'Should a 3rd-party accounting firm’s ledger engine live inside our Dine-In MVP, or stay outside as an external system?',
+            explanation: 'External System / Scope Creep (Keep Outside): External accounting platforms sit outside our Dine-In MVP boundary.'
+          }
+        ],
+        recallQuiz: [
+          {
+            question: 'Which feature belonged INSIDE the Mamak Express Dine-In System Boundary?',
+            options: [
+              'Maybank QR / Credit Card Bank Approval',
+              'Send Order to Kitchen Display',
+              'GrabFood Rider GPS Tracking'
+            ],
+            correctIndex: 1,
+            rationale: 'Routing dine-in orders to the kitchen screen is a core Use Case built and executed directly by our software.'
+          },
+          {
+            question: 'Why must "Build Custom Mamak Loyalty Blockchain Coin" stay OUTSIDE the boundary?',
+            options: [
+              'It is an unapproved Scope Creep trap that breaks the approved MVP budget & 6-week timeline.',
+              'POS cashiers cannot display digital menus.',
+              'Malaysia requires banks to host restaurant loyalty points.'
+            ],
+            correctIndex: 0,
+            rationale: 'Unnecessary gold-plating explodes budget and timeline without solving the core dine-in ordering problem.'
+          }
+        ],
+        studyNote:
+`TTTT1113 System Analysis & Design — Ch. 4 Revision Card
+Scenario: Basic (Level 1) — Mamak Express Dine-In MVP
+
+1. System Boundary Rule:
+   • Inside Boundary (Oval Use Cases): Core workflows coded & executed by our software (Calculate Table Bill, Send Order to Kitchen Display, Generate Daily Sales Report).
+   • Outside Boundary (External Actors/Systems): 3rd-party platforms we interface with but do not build (Maybank/PayNet approval, GrabFood rider GPS).
+
+2. Scope Management & MVP Control:
+   • Excluded items add RM 0 and 0 weeks to active project effort.
+   • Reject or defer Scope Creep traps (e.g., RotiCoin blockchain, unplanned rush requests) to protect the RM 15,000 budget and 6-week launch.`
+      },
+
+      level2: {
+        id: 'level2',
+        tierName: 'Intermediate (Level 2)',
+        title: 'Intermediate (Level 2): Sudden Delivery Boom',
+        umlSystemName: 'Mamak Express Delivery Hub',
+        primaryActors: ['Kitchen Staff', 'Store Manager'],
+        nextLevel: 'level3',
+        nextLabel: 'Try Challenging (Level 3) →',
+        boundaryTitle: 'MAMAK EXPRESS DELIVERY HUB BOUNDARY (In-Scope Use Cases)',
+        budgetLimit: 18000,
+        timelineLimit: 6,
+        clientIntro:
+          '"Wah, our Nasi Kandar went viral online! We have <strong>6 Weeks</strong> and <strong class="live-budget-cap">RM 18,000</strong> to manage the delivery boom—draw a clean boundary without rebuilding external platforms!"',
+        items: [
+          {
+            id: 'l2-menu-sync',
+            title: 'Sync Live Delivery Menu & Pricing',
+            quote: '"Update our internal menu catalog and prices for delivery listings."',
+            categoryHint: 'Catalog Control',
+            cost: 4500,
+            weeks: 1.5,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Who owns Mamak Express’s live dish list and pricing rules—our own software or a third-party app?',
+            explanation: 'In-Scope Use Case: Maintaining Mamak Express\'s own live menu items and pricing rules is owned by our software.'
+          },
+          {
+            id: 'l2-queue',
+            title: 'Manage Incoming Delivery Order Queue',
+            quote: '"Combine walk-in and delivery tickets into one kitchen queue."',
+            categoryHint: 'Kitchen Queue',
+            cost: 5500,
+            weeks: 2.0,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Is prioritizing incoming kitchen orders a core capability executed inside our Delivery Hub?',
+            explanation: 'In-Scope Use Case: Prioritizing Mamak Express\'s kitchen preparation queue is directly executed inside our boundary.'
+          },
+          {
+            id: 'l2-rider-api',
+            title: 'GrabFood & ShopeeFood Rider Dispatch API',
+            quote: '"GrabFood and ShopeeFood clouds assign riders and handle surge fees."',
+            categoryHint: '3rd-Party API',
+            cost: 9500,
+            weeks: 3.5,
+            riskWeight: 30,
+            correctZone: 'external',
+            isScopeCreepTrap: false,
+            socraticHint: 'Does Mamak Express build GrabFood/ShopeeFood’s dispatch cloud, or communicate with it as an external actor?',
+            explanation: 'External System: GrabFood and ShopeeFood dispatch networks are external actors we interface with across the boundary.'
+          },
+          {
+            id: 'l2-sms-gw',
+            title: 'Telco SMS Gateway OTP Delivery',
+            quote: '"Maxis and CelcomDigi cellular networks route SMS OTP alerts."',
+            categoryHint: 'Telecom Network',
+            cost: 6500,
+            weeks: 2.5,
+            riskWeight: 25,
+            correctZone: 'external',
+            isScopeCreepTrap: false,
+            socraticHint: 'Do we operate Maxis/CelcomDigi cellular SMS towers inside our restaurant software?',
+            explanation: 'External System: Cellular SMS transmission is handled by external telecom providers outside our system boundary.'
+          },
+          {
+            id: 'l2-stock-alert',
+            title: 'Auto-Pause Sold-Out Menu Items',
+            quote: '"Auto-pause sold-out Murtabak items in our live ordering system."',
+            categoryHint: 'Inventory Rule',
+            cost: 3500,
+            weeks: 1.5,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Is tracking when our own kitchen runs out of Murtabak an internal business rule our system should enforce?',
+            explanation: 'In-Scope Use Case: Tracking internal kitchen stock and pausing sold-out dishes belongs inside our system boundary.'
+          },
+          {
+            id: 'l2-fleet-app',
+            title: 'Build Custom Rider Fleet Mobile App',
+            quote: '"Build a full custom iOS/Android GPS rider navigation app now!"',
+            categoryHint: 'Mega Pitch',
+            cost: 28000,
+            weeks: 9.0,
+            riskWeight: 70,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            socraticHint: 'Can this 6-week crisis sprint realistically absorb building a full competitor to Grab’s rider app?',
+            explanation: 'Scope Creep Trap (Keep Outside): Building a custom rider fleet app destroys the RM 18,000 budget and 6-week timeline.'
+          }
+        ],
+        rushRequests: [
+          {
+            id: 'l2-rush-acct',
+            title: 'Integrate 3rd-Party Accounting Sync',
+            quote: '"Add real-time two-way bank ledger sync into this delivery sprint!"',
+            categoryHint: '⚡ Rush Request',
+            cost: 9500,
+            weeks: 3.5,
+            riskWeight: 35,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            isRushRequest: true,
+            socraticHint: 'Does two-way accounting reconciliation help clear tonight’s viral delivery queue, or expand scope?',
+            explanation: 'Mid-Project Scope Creep (Keep Outside): Accounting reconciliation is an external financial domain outside this delivery sprint.'
+          },
+          {
+            id: 'l2-rush-drone',
+            title: 'Add Autonomous Drone Roti Delivery',
+            quote: '"Code an autonomous drone delivery controller for nearby condos!"',
+            categoryHint: '⚡ Rush Request',
+            cost: 32000,
+            weeks: 10.0,
+            riskWeight: 75,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            isRushRequest: true,
+            socraticHint: 'What does an autonomous drone flight controller do to your 6-week delivery crisis plan?',
+            explanation: 'Extreme Scope Creep Trap (Keep Outside): Drone flight control is out of scope and shatters budget and timeline.'
+          }
+        ],
+        recallQuiz: [
+          {
+            question: 'How should "GrabFood & ShopeeFood Rider Dispatch API" be modeled in UML?',
+            options: [
+              'As an internal Use Case coded from scratch inside our Delivery Hub.',
+              'As an External System Actor sitting outside our System Boundary.',
+              'Omitted completely with zero connection to our system.'
+            ],
+            correctIndex: 1,
+            rationale: 'Third-party delivery aggregators and telecom gateways operate outside our boundary and interact via external interfaces.'
+          },
+          {
+            question: 'What happens when "Build Custom Rider Fleet Mobile App" is kept OUTSIDE the boundary?',
+            options: [
+              'Its 9 weeks and RM 28,000 cost are excluded, protecting the 6-week sprint.',
+              'Our kitchen can no longer view incoming delivery queues.',
+              'Sold-out items cannot be paused internally.'
+            ],
+            correctIndex: 0,
+            rationale: 'Keeping out-of-scope mega-features outside excludes their effort and cost so the team delivers core delivery workflows on time.'
+          }
+        ],
+        studyNote:
+`TTTT1113 System Analysis & Design — Ch. 4 Revision Card
+Scenario: Intermediate (Level 2) — Sudden Delivery Boom
+
+1. Integrating External Platforms Cleanly:
+   • Inside Boundary (In-Scope): Sync Live Delivery Menu, Manage Delivery Order Queue, Auto-Pause Sold-Out Items.
+   • Outside Boundary (External Actors): GrabFood/ShopeeFood Dispatch APIs and Telco SMS Gateways — we exchange messages across the boundary without building their infrastructure.
+
+2. Defending Crisis Constraints:
+   • Deferring high-cost traps (Custom Rider Fleet App, Drone Delivery) keeps active effort within RM 18,000 and 6 Weeks.`
+      },
+
+      level3: {
+        id: 'level3',
+        tierName: 'Challenging (Level 3)',
+        title: 'Challenging (Level 3): LHDN e-Invoice Compliance Mandate',
+        umlSystemName: 'Mamak Express e-Invoice Module',
+        primaryActors: ['Cashier', 'Finance Admin'],
+        nextLevel: null,
+        nextLabel: '',
+        boundaryTitle: 'MAMAK EXPRESS e-INVOICE MODULE BOUNDARY (In-Scope Use Cases)',
+        budgetLimit: 20000,
+        timelineLimit: 6,
+        clientIntro:
+          '"Alert, Analyst! LHDN\'s e-Invoice deadline is in <strong>6 Weeks</strong> with <strong class="live-budget-cap">RM 20,000</strong> allocated. Separate our internal e-Invoice data generation from LHDN\'s external MyInvois gateway!"',
+        items: [
+          {
+            id: 'l3-json',
+            title: 'Generate e-Invoice JSON Payload',
+            quote: '"Format every Mamak Express receipt into LHDN e-Invoice JSON."',
+            categoryHint: 'Compliance Core',
+            cost: 5500,
+            weeks: 2.0,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Must Mamak Express’s own software format its sales receipts into LHDN’s JSON schema before sending them?',
+            explanation: 'In-Scope Use Case: Generating compliant e-Invoice JSON data from our own POS receipts is our software\'s direct responsibility.'
+          },
+          {
+            id: 'l3-tin-log',
+            title: 'Store Customer TIN & Receipt Audit Log',
+            quote: '"Store customer TIN numbers and validated receipt logs internally."',
+            categoryHint: 'Data Storage',
+            cost: 4500,
+            weeks: 1.5,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Is archiving Mamak Express’s own customer TIN records and receipt UUIDs a database task inside our system?',
+            explanation: 'In-Scope Use Case: Capturing and archiving TIN records and audit logs in our own database is a required internal Use Case.'
+          },
+          {
+            id: 'l3-lhdn-server',
+            title: 'LHDN MyInvois Tax Server Validation',
+            quote: '"LHDN\'s national MyInvois server validates tax rules and signs receipts."',
+            categoryHint: 'Govt Gateway',
+            cost: 10000,
+            weeks: 4.0,
+            riskWeight: 30,
+            correctZone: 'external',
+            isScopeCreepTrap: false,
+            socraticHint: 'Does Mamak Express build and host Malaysia’s national LHDN MyInvois server, or connect to it externally?',
+            explanation: 'External System: LHDN MyInvois is an external government gateway. Our app sends JSON payloads, while official validation happens outside.'
+          },
+          {
+            id: 'l3-ssm-db',
+            title: 'SSM Business Registration Database',
+            quote: '"SSM maintains Malaysia\'s national corporate company registration database."',
+            categoryHint: 'National Registry',
+            cost: 8000,
+            weeks: 3.0,
+            riskWeight: 25,
+            correctZone: 'external',
+            isScopeCreepTrap: false,
+            socraticHint: 'Who owns and maintains the national SSM corporate database—our restaurant software or a government agency?',
+            explanation: 'External System: SSM\'s national business registry is owned and operated by an external authority outside our software boundary.'
+          },
+          {
+            id: 'l3-qr-receipt',
+            title: 'Print QR-Verified e-Invoice Receipt',
+            quote: '"Print the cashier receipt with the official verification QR code."',
+            categoryHint: 'POS Output',
+            cost: 4000,
+            weeks: 1.5,
+            riskWeight: 5,
+            correctZone: 'in-scope',
+            isScopeCreepTrap: false,
+            socraticHint: 'Is rendering and printing the verified QR code on our restaurant receipt an internal POS capability?',
+            explanation: 'In-Scope Use Case: Rendering and printing the QR-verified receipt at our cashier terminal is an internal POS Use Case.'
+          },
+          {
+            id: 'l3-erp-suite',
+            title: 'Build Custom ERP Tax Audit Suite',
+            quote: '"Build a full enterprise SAP-style ERP and payroll tax suite!"',
+            categoryHint: 'Gold-Plating',
+            cost: 30000,
+            weeks: 9.5,
+            riskWeight: 70,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            socraticHint: 'Is building a full SAP-style enterprise ERP required for e-Invoice compliance, or gold-plating scope creep?',
+            explanation: 'Scope Creep Trap (Keep Outside): Building a custom ERP tax suite blows the RM 20,000 budget and threatens missing the legal deadline.'
+          }
+        ],
+        rushRequests: [
+          {
+            id: 'l3-rush-ai-face',
+            title: 'Add AI Facial Recognition VIP Greeting',
+            quote: '"Add AI facial recognition cameras for corporate diners too!"',
+            categoryHint: '⚡ Rush Request',
+            cost: 16000,
+            weeks: 5.5,
+            riskWeight: 55,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            isRushRequest: true,
+            socraticHint: 'Does an AI VIP camera help meet LHDN’s legal e-Invoice deadline, or jeopardize compliance launch?',
+            explanation: 'Mid-Project Scope Creep (Keep Outside): AI cameras are unrelated to LHDN compliance and would derail the 6-week deadline.'
+          },
+          {
+            id: 'l3-rush-asean',
+            title: 'Build Multi-Country ASEAN Customs Engine',
+            quote: '"Build 2029 Singapore and Thailand ASEAN customs tax rules now!"',
+            categoryHint: '⚡ Rush Request',
+            cost: 24000,
+            weeks: 8.0,
+            riskWeight: 65,
+            correctZone: 'external',
+            isScopeCreepTrap: true,
+            isRushRequest: true,
+            socraticHint: 'Should speculative 2029 regional customs rules be pulled into a 6-week Malaysia tax sprint?',
+            explanation: 'Speculative Scope Creep (Keep Outside): Premature multi-country tax engineering violates YAGNI and busts the compliance deadline.'
+          }
+        ],
+        recallQuiz: [
+          {
+            question: 'Which task MUST sit INSIDE our system boundary for LHDN e-Invoice compliance?',
+            options: [
+              'Operating LHDN\'s national MyInvois tax validation server',
+              'Generating the e-Invoice JSON payload from our POS receipts',
+              'Hosting SSM\'s national corporate registration database'
+            ],
+            correctIndex: 1,
+            rationale: 'Our software generates the JSON payload, stores TIN logs, and prints the QR receipt—while LHDN MyInvois and SSM are External Systems.'
+          },
+          {
+            question: 'What common Requirements Modeling misconception does Level 3 help you avoid?',
+            options: [
+              'Confusing internal e-Invoice data generation with the external LHDN MyInvois gateway',
+              'Assuming cashiers do not interact with POS terminals',
+              'Forgetting to add blockchain coins to tax receipts'
+            ],
+            correctIndex: 0,
+            rationale: 'A frequent student error is dragging external government gateways inside the boundary instead of separating internal formatting from external validation.'
+          }
+        ],
+        studyNote:
+`TTTT1113 System Analysis & Design — Ch. 4 Revision Card
+Scenario: Challenging (Level 3) — LHDN e-Invoice Compliance Mandate
+
+1. Avoiding the Gateway Misconception:
+   • Inside Boundary (Internal Data & Output): Generate e-Invoice JSON Payload, Store Customer TIN & Audit Log, Print QR-Verified Receipt.
+   • Outside Boundary (External Government Systems): LHDN MyInvois Tax Server Validation & SSM Business Registration Database — we submit data to them across the boundary.
+
+2. Protecting Legal Deadlines:
+   • Reject enterprise gold-plating (Custom ERP Tax Suite, speculative 2029 ASEAN customs) so compliance ships within RM 20,000 and 6 Weeks.`
+      }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      currentLevel: 'level1',
+      activeItems: [],
+      rushIndex: 0,
+      budgetCap: 15000,
+      placements: {},
+      validationResults: {},
+      selectedPrediction: null,
+      hasValidated: false,
+      showUmlView: false,
+      tourStep: 0,
+      xp: 0,
+      rewardedItems: new Set(),
+      rewardedPredictions: new Set(),
+      rewardedRecalls: new Set(),
+      masteredLevels: new Set(),
+      levelSuccesses: { level1: 0, level2: 0, level3: 0 },
+      levelMisses: { level1: 0, level2: 0, level3: 0 },
+      draggedItemId: null,
+      soundEnabled: true
+    };
+
+    // =========================================================================
+    // SYNTHESIZED SOUND EFFECTS (WEB AUDIO API — ZERO EXTERNAL URLS)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'move') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.44);
+        } else if (type === 'nudge') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(392, now + 0.11);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        }
+      } catch (_err) {
+        // Gracefully ignore audio errors in restricted environments
+      }
+    }
+
+    // =========================================================================
+    // HELPER UTILITIES
+    // =========================================================================
+    function getScenario() {
+      return SCENARIOS[state.currentLevel];
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRM(amount) {
+      return 'RM ' + amount.toLocaleString('en-MY');
+    }
+
+    function formatWeeks(weeks) {
+      return Number.isInteger(weeks) ? String(weeks) : weeks.toFixed(1);
+    }
+
+    function getAnalystRank(xp) {
+      if (xp >= 600) return 'Lead Systems Architect';
+      if (xp >= 380) return 'Senior Scope Guardian';
+      if (xp >= 160) return 'Requirements Scout';
+      return 'Junior Analyst';
+    }
+
+    function awardXP(amount) {
+      if (amount <= 0) return;
+      state.xp += amount;
+      document.getElementById('xpCounter').textContent = String(state.xp);
+      document.getElementById('rankLabel').textContent = getAnalystRank(state.xp);
+
+      const popAnchor = document.getElementById('xpPopContainer');
+      const badge = document.createElement('span');
+      badge.className = 'inline-block px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono text-[11px] font-extrabold shadow-md animate-xp-pop whitespace-nowrap';
+      badge.textContent = `+${amount} XP`;
+      popAnchor.appendChild(badge);
+      setTimeout(() => badge.remove(), 1550);
+    }
+
+    // Safe iFrame-compatible clipboard copy using document.execCommand('copy')
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_err) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    // =========================================================================
+    // 1. 3-STEP WELCOME ONBOARDING TOUR CONTROLLER
+    // =========================================================================
+    function renderTourStep() {
+      const step = TOUR_STEPS[state.tourStep];
+      document.getElementById('tourStepCounter').textContent = `Step ${state.tourStep + 1} of ${TOUR_STEPS.length}`;
+
+      document.getElementById('tourStepBody').innerHTML = `
+        <div class="rounded-2xl border ${step.accentBg} p-4 flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-white shadow-xs border border-slate-200/80 flex items-center justify-center shrink-0">
+            ${step.iconSvg}
+          </div>
+          <div class="min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+              ${step.badge}
+            </span>
+            <h4 class="text-sm font-extrabold text-slate-900 mb-1">
+              ${step.title}
+            </h4>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              ${step.description}
+            </p>
+          </div>
+        </div>
+        ${step.colorKeyHtml || ''}
+      `;
+
+      document.querySelectorAll('.tour-dot').forEach((dot, idx) => {
+        dot.className = idx === state.tourStep
+          ? 'tour-dot w-7 h-2 rounded-full bg-indigo-600 transition-all'
+          : 'tour-dot w-2.5 h-2 rounded-full bg-slate-200 hover:bg-slate-300 transition-all';
+      });
+
+      const backBtn = document.getElementById('tourBackBtn');
+      const nextBtn = document.getElementById('tourNextBtn');
+      backBtn.classList.toggle('invisible', state.tourStep === 0);
+      nextBtn.textContent = state.tourStep === TOUR_STEPS.length - 1 ? 'Start Lab →' : 'Next Step →';
+    }
+
+    function openOnboardingTour(startAtStep) {
+      state.tourStep = typeof startAtStep === 'number' ? startAtStep : 0;
+      renderTourStep();
+      document.getElementById('onboardingModal').classList.remove('hidden');
+    }
+
+    function closeOnboardingTour() {
+      document.getElementById('onboardingModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 2. VISUALIZED CH. 4 VISUAL RULES MODAL HELPER
+    // =========================================================================
+    function openVisualRulesModal() {
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+
+    function closeVisualRulesModal() {
+      document.getElementById('guideModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 3. STEP 5: QUICK RECALL & COPYABLE STUDY NOTE MODAL (WITH CANVAS BLUR)
+    // =========================================================================
+    function setCanvasBlur(shouldBlur) {
+      const viewport = document.getElementById('boundaryCanvasViewport');
+      if (shouldBlur) {
+        viewport.classList.add('blur-md', 'pointer-events-none', 'select-none');
+      } else {
+        viewport.classList.remove('blur-md', 'pointer-events-none', 'select-none');
+      }
+    }
+
+    function openRecallModal() {
+      const scenario = getScenario();
+      const quizContainer = document.getElementById('recallQuestionsContainer');
+      const quizPhase = document.getElementById('recallQuizPhase');
+      const resultPhase = document.getElementById('recallResultPhase');
+      const incompleteMsg = document.getElementById('recallIncompleteMsg');
+
+      incompleteMsg.classList.add('hidden');
+      quizPhase.classList.remove('hidden');
+      resultPhase.classList.add('hidden');
+
+      // Render 2 tailored multiple-choice recall questions from memory
+      quizContainer.innerHTML = '';
+      scenario.recallQuiz.forEach((q, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2';
+        card.innerHTML = `
+          <p class="text-xs font-extrabold text-slate-900 leading-snug">
+            Q${qIdx + 1}. ${escapeHtml(q.question)}
+          </p>
+          <div class="space-y-1.5">
+            ${q.options.map((opt, oIdx) => `
+              <label class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition text-xs">
+                <input type="radio" name="recallQ${qIdx}" value="${oIdx}" class="mt-0.5 accent-indigo-600 w-3.5 h-3.5 shrink-0 cursor-pointer" />
+                <span class="font-medium text-slate-800 leading-snug">${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        quizContainer.appendChild(card);
+      });
+
+      // Blur the System Boundary canvas during recall so answers come from memory
+      setCanvasBlur(true);
+      document.getElementById('recallModal').classList.remove('hidden');
+    }
+
+    function submitRecallQuiz() {
+      const scenario = getScenario();
+      const answers = [];
+      let allAnswered = true;
+
+      scenario.recallQuiz.forEach((_q, qIdx) => {
+        const checked = document.querySelector(`input[name="recallQ${qIdx}"]:checked`);
+        if (!checked) {
+          allAnswered = false;
+        } else {
+          answers.push(Number(checked.value));
+        }
+      });
+
+      if (!allAnswered) {
+        playTone('nudge');
+        document.getElementById('recallIncompleteMsg').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('recallIncompleteMsg').classList.add('hidden');
+
+      // Unblur the canvas now that recall is complete
+      setCanvasBlur(false);
+
+      let score = 0;
+      const reviewList = document.getElementById('recallReviewList');
+      reviewList.innerHTML = '';
+
+      scenario.recallQuiz.forEach((q, qIdx) => {
+        const isCorrect = answers[qIdx] === q.correctIndex;
+        if (isCorrect) score++;
+
+        const row = document.createElement('div');
+        row.className = `rounded-xl border p-2.5 ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-amber-50 border-amber-200 text-amber-950'}`;
+        row.innerHTML = `
+          <p class="font-extrabold mb-0.5">
+            ${isCorrect ? '✓' : '💡'} Q${qIdx + 1}: ${isCorrect ? 'Spot-on recall!' : `Key takeaway: "${escapeHtml(q.options[q.correctIndex])}"`}
+          </p>
+          <p class="text-[11px] opacity-90 leading-snug">${escapeHtml(q.rationale)}</p>
+        `;
+        reviewList.appendChild(row);
+      });
+
+      // Award +50 XP (once per scenario) upon completing Quick Recall
+      let xpAwardedNow = false;
+      if (!state.rewardedRecalls.has(scenario.id)) {
+        state.rewardedRecalls.add(scenario.id);
+        awardXP(50);
+        xpAwardedNow = true;
+      }
+
+      const scoreBanner = document.getElementById('recallScoreBanner');
+      if (score === scenario.recallQuiz.length) {
+        scoreBanner.className = 'rounded-xl border-2 p-3 text-xs bg-emerald-50 border-emerald-300 text-emerald-950 flex items-center justify-between gap-2';
+        scoreBanner.innerHTML = `
+          <div>
+            <p class="font-extrabold text-sm">🎉 ${score} / ${scenario.recallQuiz.length} Recalled from Memory!</p>
+            <p class="text-[11px] opacity-90">Your TTTT1113 Chapter 4 revision card is unlocked and ready to copy.</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shrink-0">
+            ${xpAwardedNow ? '+50 XP Awarded!' : '✓ Study Card Unlocked'}
+          </span>
+        `;
+        playTone('success');
+      } else {
+        scoreBanner.className = 'rounded-xl border-2 p-3 text-xs bg-amber-50 border-amber-300 text-amber-950 flex items-center justify-between gap-2';
+        scoreBanner.innerHTML = `
+          <div>
+            <p class="font-extrabold text-sm">💡 ${score} / ${scenario.recallQuiz.length} Recalled — Great Active Review!</p>
+            <p class="text-[11px] opacity-90">Testing memory strengthens retention. Copy your revision summary below!</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold shrink-0">
+            ${xpAwardedNow ? '+50 XP Awarded!' : '✓ Study Card Unlocked'}
+          </span>
+        `;
+        playTone('success');
+      }
+
+      // Populate copyable revision summary card
+      document.getElementById('studyNoteText').textContent = scenario.studyNote;
+      document.getElementById('copyStudyNoteLabel').textContent = 'Copy Note';
+
+      // Update button text to indicate unlocked state
+      document.getElementById('openRecallBtnText').textContent = 'Quick Recall & Study Note ✓';
+
+      document.getElementById('recallQuizPhase').classList.add('hidden');
+      document.getElementById('recallResultPhase').classList.remove('hidden');
+    }
+
+    function closeRecallModal() {
+      setCanvasBlur(false);
+      document.getElementById('recallModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. INSTANT SOCRATIC MICRO-COACHING (DURING PLACEMENT)
+    // =========================================================================
+    function updateSocraticCoachingHint(item, targetZone) {
+      const bar = document.getElementById('socraticCoachingBar');
+      const badge = document.getElementById('coachingItemBadge');
+      const textEl = document.getElementById('coachingHintText');
+
+      if (!item || targetZone === 'pending') {
+        badge.classList.add('hidden');
+        badge.textContent = '';
+        textEl.textContent = 'Move any request card into either zone to receive a real-time Socratic question.';
+        return;
+      }
+
+      const zoneTag = targetZone === 'in-scope' ? 'Placed Inside' : 'Placed Outside';
+      badge.textContent = `${zoneTag}: ${item.title}`;
+      badge.classList.remove('hidden');
+      textEl.textContent = item.socraticHint;
+
+      bar.classList.remove('animate-hint-refresh');
+      void bar.offsetWidth;
+      bar.classList.add('animate-hint-refresh');
+    }
+
+    // =========================================================================
+    // 5. ONE-CLICK STANDARD UML USE CASE DIAGRAM GENERATOR (CLEAN SVG)
+    // =========================================================================
+    function wrapSvgLines(text, maxChars) {
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let current = '';
+
+      words.forEach((word) => {
+        if (!current) {
+          current = word;
+        } else if ((current + ' ' + word).length <= maxChars) {
+          current += ' ' + word;
+        } else {
+          lines.push(current);
+          current = word;
+        }
+      });
+      if (current) lines.push(current);
+
+      if (lines.length > 2) {
+        return [lines[0], lines.slice(1).join(' ').slice(0, maxChars - 1) + '…'];
+      }
+      return lines;
+    }
+
+    function buildStickFigureSvg(cx, cy, strokeColor) {
+      return `
+        <circle cx="${cx}" cy="${cy - 18}" r="8.5" fill="#ffffff" stroke="${strokeColor}" stroke-width="2" />
+        <line x1="${cx}" y1="${cy - 9.5}" x2="${cx}" y2="${cy + 10}" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" />
+        <line x1="${cx - 12}" y1="${cy - 2}" x2="${cx + 12}" y2="${cy - 2}" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" />
+        <line x1="${cx}" y1="${cy + 10}" x2="${cx - 10}" y2="${cy + 24}" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" />
+        <line x1="${cx}" y1="${cy + 10}" x2="${cx + 10}" y2="${cy + 24}" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" />
+      `;
+    }
+
+    function renderUmlUseCaseDiagram() {
+      const container = document.getElementById('umlSvgContainer');
+      const scenario = getScenario();
+      const inItems = state.activeItems.filter((i) => state.placements[i.id] === 'in-scope');
+      const outItems = state.activeItems.filter((i) => state.placements[i.id] === 'external');
+
+      const rowPitch = 84;
+      const topPadding = 78;
+      const rowsNeeded = Math.max(inItems.length, outItems.length, 2);
+      const svgHeight = Math.max(300, topPadding + rowsNeeded * rowPitch + 36);
+      const svgWidth = 820;
+
+      const boxX = 188;
+      const boxY = 24;
+      const boxW = 424;
+      const boxH = svgHeight - 48;
+      const ovalCx = boxX + boxW / 2;
+
+      const leftActorX = 76;
+      const rightActorX = 718;
+
+      let linesLayer = '';
+      let nodesLayer = '';
+
+      const primaryActors = scenario.primaryActors;
+      const leftActorCoords = primaryActors.map((actorName, idx) => {
+        const y = primaryActors.length === 1
+          ? svgHeight / 2
+          : Math.round((svgHeight / (primaryActors.length + 1)) * (idx + 1));
+        return { name: actorName, x: leftActorX, y };
+      });
+
+      leftActorCoords.forEach((actor) => {
+        nodesLayer += `
+          <g>
+            ${buildStickFigureSvg(actor.x, actor.y - 6, '#1e293b')}
+            <text x="${actor.x}" y="${actor.y + 34}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="800" fill="#0f172a">
+              ${escapeHtml(actor.name)}
+            </text>
+            <text x="${actor.x}" y="${actor.y + 47}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">
+              &lt;&lt;primary actor&gt;&gt;
+            </text>
+          </g>
+        `;
+      });
+
+      const boundaryBoxSvg = `
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="12" fill="#f8fafc" stroke="#312e81" stroke-width="2.5" />
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="32" rx="10" fill="#312e81" />
+        <text x="${ovalCx}" y="${boxY + 20.5}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#ffffff" letter-spacing="0.4">
+          ${escapeHtml(scenario.umlSystemName)}
+        </text>
+      `;
+
+      const ovalCenters = [];
+      if (inItems.length === 0) {
+        nodesLayer += `
+          <text x="${ovalCx}" y="${svgHeight / 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-style="italic" fill="#64748b">
+            No Use Cases placed inside the System Boundary yet
+          </text>
+        `;
+      } else {
+        const usableHeight = boxH - 54;
+        const stepY = usableHeight / inItems.length;
+
+        inItems.forEach((item, idx) => {
+          const cy = Math.round(boxY + 42 + stepY * (idx + 0.5));
+          ovalCenters.push({ item, cy });
+
+          const val = state.validationResults[item.id];
+          const isCorrect = !val || val.isCorrect;
+
+          const fill = isCorrect ? '#eef2ff' : '#fef3c7';
+          const stroke = isCorrect ? '#4f46e5' : '#d97706';
+          const dash = isCorrect ? '' : 'stroke-dasharray="6 3"';
+          const textColor = isCorrect ? '#1e1b4b' : '#78350f';
+
+          const wrapped = wrapSvgLines(item.title, 28);
+          const textY1 = wrapped.length === 2 ? cy - 4 : cy + 4;
+
+          const assignedActor = leftActorCoords[idx % leftActorCoords.length];
+          linesLayer += `
+            <line x1="${assignedActor.x + 18}" y1="${assignedActor.y}" x2="${ovalCx - 144}" y2="${cy}"
+              stroke="${isCorrect ? '#475569' : '#d97706'}" stroke-width="1.6" ${isCorrect ? '' : 'stroke-dasharray="4 3"'} />
+          `;
+
+          const warnPill = !isCorrect
+            ? `
+              <rect x="${ovalCx - 82}" y="${cy + 18}" width="164" height="17" rx="8.5" fill="#f59e0b" />
+              <text x="${ovalCx}" y="${cy + 29.5}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="800" fill="#ffffff">
+                ${item.isScopeCreepTrap ? '⚠ Scope Trap — Move Out' : '⚠ External System — Move Out'}
+              </text>
+            `
+            : `
+              <circle cx="${ovalCx + 128}" cy="${cy - 16}" r="7.5" fill="#10b981" />
+              <text x="${ovalCx + 128}" y="${cy - 12.5}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">✓</text>
+            `;
+
+          nodesLayer += `
+            <g>
+              <ellipse cx="${ovalCx}" cy="${cy}" rx="144" ry="26" fill="${fill}" stroke="${stroke}" stroke-width="2.2" ${dash} />
+              <text x="${ovalCx}" y="${textY1}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${textColor}">
+                ${escapeHtml(wrapped[0])}
+              </text>
+              ${wrapped[1] ? `
+                <text x="${ovalCx}" y="${textY1 + 13}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${textColor}">
+                  ${escapeHtml(wrapped[1])}
+                </text>
+              ` : ''}
+              ${warnPill}
+            </g>
+          `;
+        });
+      }
+
+      if (outItems.length > 0) {
+        const usableRightH = svgHeight - 50;
+        const stepRightY = usableRightH / outItems.length;
+
+        outItems.forEach((item, idx) => {
+          const cy = Math.round(28 + stepRightY * (idx + 0.5));
+          const val = state.validationResults[item.id];
+          const isCorrect = !val || val.isCorrect;
+
+          const wrapped = wrapSvgLines(item.title, 22);
+          const strokeColor = !isCorrect
+            ? '#d97706'
+            : (item.isScopeCreepTrap ? '#64748b' : '#0f766e');
+
+          if (!item.isScopeCreepTrap && isCorrect && ovalCenters.length > 0) {
+            const targetOval = ovalCenters[idx % ovalCenters.length];
+            linesLayer += `
+              <line x1="${ovalCx + 144}" y1="${targetOval.cy}" x2="${rightActorX - 24}" y2="${cy - 4}"
+                stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3" />
+            `;
+          }
+
+          const stereotype = !isCorrect
+            ? '⚠ Core Use Case Left Out'
+            : (item.isScopeCreepTrap ? '<<deferred / out-of-scope>>' : '<<external system>>');
+
+          const stereoBadge = !isCorrect
+            ? `
+              <rect x="${rightActorX - 74}" y="${cy + 36}" width="148" height="16" rx="8" fill="#f59e0b" />
+              <text x="${rightActorX}" y="${cy + 47}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" fill="#ffffff">
+                ⚠ Move Inside Boundary
+              </text>
+            `
+            : `
+              <text x="${rightActorX}" y="${cy + 44}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.8" font-weight="700" fill="${item.isScopeCreepTrap ? '#64748b' : '#0f766e'}">
+                ${escapeHtml(stereotype)}
+              </text>
+            `;
+
+          nodesLayer += `
+            <g>
+              ${!isCorrect ? `<rect x="${rightActorX - 78}" y="${cy - 32}" width="156" height="88" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" />` : ''}
+              ${buildStickFigureSvg(rightActorX, cy - 8, strokeColor)}
+              <text x="${rightActorX}" y="${cy + 23}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="${!isCorrect ? '#92400e' : '#0f172a'}">
+                ${escapeHtml(wrapped[0])}
+              </text>
+              ${wrapped[1] ? `
+                <text x="${rightActorX}" y="${cy + 34}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="${!isCorrect ? '#92400e' : '#0f172a'}">
+                  ${escapeHtml(wrapped[1])}
+                </text>
+              ` : ''}
+              ${stereoBadge}
+            </g>
+          `;
+        });
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto max-w-[820px] block" role="img" aria-label="Generated UML Use Case Diagram for ${escapeHtml(scenario.umlSystemName)}">
+          ${boundaryBoxSvg}
+          ${linesLayer}
+          ${nodesLayer}
+        </svg>
+      `;
+    }
+
+    function setUmlViewVisibility(show) {
+      state.showUmlView = show;
+      const cardsView = document.getElementById('boundaryCardsView');
+      const umlPanel = document.getElementById('umlDiagramPanel');
+      const btnText = document.getElementById('toggleUmlBtnText');
+
+      if (show) {
+        renderUmlUseCaseDiagram();
+        cardsView.classList.add('hidden');
+        umlPanel.classList.remove('hidden');
+        btnText.textContent = 'Hide UML Use Case Diagram';
+        umlPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        umlPanel.classList.add('hidden');
+        cardsView.classList.remove('hidden');
+        btnText.textContent = 'View UML Use Case Diagram';
+      }
+    }
+
+    // =========================================================================
+    // SUPPORTIVE INLINE ALERT BANNER (WITH ADAPTIVE PROGRESSION HINT)
+    // =========================================================================
+    function showAlertBanner(variant, title, message, adaptiveHintHtml) {
+      const banner = document.getElementById('alertBanner');
+      const iconEl = document.getElementById('alertIcon');
+      const titleEl = document.getElementById('alertTitle');
+      const msgEl = document.getElementById('alertMessage');
+      const hintEl = document.getElementById('alertAdaptiveHint');
+
+      banner.className = 'px-4 py-2 border-b text-xs flex items-start justify-between gap-3 transition-all ';
+
+      if (variant === 'success') {
+        banner.className += 'bg-emerald-50 border-emerald-200 text-emerald-950';
+        iconEl.textContent = '🎉';
+      } else if (variant === 'info') {
+        banner.className += 'bg-indigo-50 border-indigo-200 text-indigo-950';
+        iconEl.textContent = '⚖️';
+      } else {
+        banner.className += 'bg-amber-50 border-amber-200 text-amber-950';
+        iconEl.textContent = '💡';
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (adaptiveHintHtml) {
+        hintEl.innerHTML = adaptiveHintHtml;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.innerHTML = '';
+        hintEl.classList.add('hidden');
+      }
+
+      banner.classList.remove('hidden');
+    }
+
+    function hideAlertBanner() {
+      document.getElementById('alertBanner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // CLIENT CHAT REACTION LOG (ENCIK FARID)
+    // =========================================================================
+    function appendClientReaction(htmlMessage, mood) {
+      const log = document.getElementById('clientReactionLog');
+      const bubble = document.createElement('div');
+      bubble.className = 'flex items-start gap-2';
+
+      const styleClasses = mood === 'success'
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+        : 'bg-amber-50/90 border-amber-300 text-amber-950';
+
+      bubble.innerHTML = `
+        <div class="border rounded-2xl rounded-tl-sm px-3 py-2 shadow-xs text-xs leading-relaxed max-w-[96%] ${styleClasses}">
+          <p class="font-medium">${htmlMessage}</p>
+          <span class="block text-[10px] opacity-65 mt-1 font-semibold">Encik Farid · Live Feedback</span>
+        </div>
+      `;
+      log.appendChild(bubble);
+
+      const chatArea = document.getElementById('chatScrollArea');
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    // =========================================================================
+    // PREDICT FIRST UI SYNC & PAUSE PROMPT
+    // =========================================================================
+    function syncPredictionUI() {
+      const scenario = getScenario();
+      const options = document.querySelectorAll('.prediction-option');
+      options.forEach((label) => {
+        const val = label.dataset.prediction;
+        const radio = label.querySelector('input[type="radio"]');
+        const isSelected = state.selectedPrediction === val;
+        radio.checked = isSelected;
+
+        label.classList.remove(
+          'border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-200',
+          'border-slate-200', 'bg-slate-50/70'
+        );
+        if (isSelected) {
+          label.classList.add('border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-200');
+        } else {
+          label.classList.add('border-slate-200', 'bg-slate-50/70');
+        }
+      });
+
+      const hint = document.getElementById('predictStatusHint');
+      if (state.selectedPrediction) {
+        hint.innerHTML = `Selected <strong>${PREDICTION_META[state.selectedPrediction].code}</strong>. Ready to click <strong>Validate Boundary</strong>!`;
+        document.getElementById('predictInlinePrompt').classList.add('hidden');
+      } else {
+        hint.innerHTML = 'Select a prediction above, then click <strong>Validate Boundary</strong>.';
+      }
+
+      const bonusTag = document.getElementById('predictionBonusTag');
+      if (state.rewardedPredictions.has(scenario.id)) {
+        bonusTag.textContent = '✓ +25 Bonus XP Earned';
+        bonusTag.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        bonusTag.textContent = '+25 Bonus XP if accurate';
+        bonusTag.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200';
+      }
+    }
+
+    function clearPredictionSelection(hideDiagnostics) {
+      state.selectedPrediction = null;
+      state.validationResults = {};
+      if (hideDiagnostics) {
+        document.getElementById('diagnosticPanel').classList.add('hidden');
+        setUmlViewVisibility(false);
+      }
+      syncPredictionUI();
+    }
+
+    function promptUserToPredictFirst() {
+      const panel = document.getElementById('predictFirstPanel');
+      const inlinePrompt = document.getElementById('predictInlinePrompt');
+
+      inlinePrompt.classList.remove('hidden');
+      panel.classList.remove('animate-gentle-nudge');
+      void panel.offsetWidth;
+      panel.classList.add('animate-gentle-nudge', 'border-amber-400', 'ring-2', 'ring-amber-200');
+
+      setTimeout(() => {
+        panel.classList.remove('border-amber-400', 'ring-2', 'ring-amber-200');
+      }, 2200);
+
+      showAlertBanner(
+        'info',
+        'Predict First Before Validating',
+        'Choose Option A, B, or C in the Predict First panel below, then click Validate Boundary.'
+      );
+
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // INITIALIZE OR SWITCH SCENARIO
+    // =========================================================================
+    function syncBudgetCapDisplay() {
+      const slider = document.getElementById('budgetCapSlider');
+      const valEl = document.getElementById('budgetCapValue');
+      slider.value = state.budgetCap;
+      valEl.textContent = formatRM(state.budgetCap);
+
+      document.querySelectorAll('.live-budget-cap').forEach((el) => {
+        el.textContent = formatRM(state.budgetCap);
+      });
+    }
+
+    function syncRushButtonUI() {
+      const scenario = getScenario();
+      const btn = document.getElementById('rushRequestBtn');
+      const label = document.getElementById('rushBtnLabel');
+      const remaining = scenario.rushRequests.length - state.rushIndex;
+
+      if (remaining > 0) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed', 'bg-slate-200', 'text-slate-600');
+        btn.classList.add('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+        label.textContent = state.rushIndex === 0
+          ? 'Client Rush Request'
+          : `Client Rush Request (${remaining} left)`;
+      } else {
+        btn.disabled = true;
+        btn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+        btn.classList.add('opacity-60', 'cursor-not-allowed', 'bg-slate-200', 'text-slate-600');
+        label.textContent = 'All Rush Requests Sent ✓';
+      }
+    }
+
+    function loadScenario(levelKey) {
+      state.currentLevel = levelKey;
+      const scenario = getScenario();
+
+      state.activeItems = scenario.items.map((item) => ({ ...item }));
+      state.rushIndex = 0;
+      state.budgetCap = Math.min(25000, Math.max(10000, scenario.budgetLimit));
+      state.placements = {};
+      state.validationResults = {};
+      state.hasValidated = false;
+      state.selectedPrediction = null;
+
+      state.activeItems.forEach((item) => {
+        state.placements[item.id] = 'pending';
+      });
+
+      document.getElementById('clientIntroText').innerHTML = scenario.clientIntro;
+      document.getElementById('boundaryBoxTitle').textContent = scenario.boundaryTitle;
+      document.getElementById('timelineTargetPill').textContent = `Target: ${scenario.timelineLimit} Weeks`;
+      document.getElementById('clientReactionLog').innerHTML = '';
+      document.getElementById('predictInlinePrompt').classList.add('hidden');
+      document.getElementById('openRecallBtnText').textContent = state.rewardedRecalls.has(scenario.id)
+        ? 'Quick Recall & Study Note ✓'
+        : 'Quick Recall & Study Note';
+
+      setCanvasBlur(false);
+      setUmlViewVisibility(false);
+      updateSocraticCoachingHint(null, 'pending');
+      syncBudgetCapDisplay();
+      syncRushButtonUI();
+      hideAlertBanner();
+      document.getElementById('diagnosticPanel').classList.add('hidden');
+      syncPredictionUI();
+      renderAll();
+    }
+
+    // =========================================================================
+    // SIMULATE MID-PROJECT SCOPE CREEP ("⚡ CLIENT RUSH REQUEST")
+    // =========================================================================
+    function triggerClientRushRequest() {
+      const scenario = getScenario();
+      if (state.rushIndex >= scenario.rushRequests.length) return;
+
+      const rushItem = { ...scenario.rushRequests[state.rushIndex], justArrived: true };
+      state.rushIndex++;
+      state.activeItems.push(rushItem);
+      state.placements[rushItem.id] = 'pending';
+
+      if (state.hasValidated) {
+        state.hasValidated = false;
+        clearPredictionSelection(true);
+      }
+
+      playTone('nudge');
+      syncRushButtonUI();
+      renderAll();
+
+      delete rushItem.justArrived;
+
+      appendClientReaction(
+        `⚡ <strong>URGENT RUSH REQUEST:</strong> "I just added <strong>${escapeHtml(rushItem.title)}</strong> (${formatRM(rushItem.cost)}, +${formatWeeks(rushItem.weeks)} wks). Should it go INSIDE or stay OUTSIDE?"`,
+        'supportive'
+      );
+
+      showAlertBanner(
+        'warning',
+        `Mid-Project Scope Creep Alert: "${rushItem.title}"`,
+        `Encik Farid sent a surprise rush request (+${formatRM(rushItem.cost)}, +${formatWeeks(rushItem.weeks)} wks). Classify it to protect your budget and timeline!`
+      );
+
+      const chatArea = document.getElementById('chatScrollArea');
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    // =========================================================================
+    // MOVE ITEM BETWEEN CHAT, IN-SCOPE BOUNDARY, AND EXTERNAL ENVIRONMENT
+    // =========================================================================
+    function moveItem(itemId, targetZone) {
+      if (!Object.prototype.hasOwnProperty.call(state.placements, itemId)) return;
+      if (state.placements[itemId] === targetZone) return;
+
+      state.placements[itemId] = targetZone;
+
+      if (state.hasValidated) {
+        state.hasValidated = false;
+        clearPredictionSelection(true);
+        hideAlertBanner();
+      } else if (state.showUmlView) {
+        setUmlViewVisibility(false);
+      }
+
+      const movedItem = state.activeItems.find((i) => i.id === itemId);
+      updateSocraticCoachingHint(movedItem, targetZone);
+
+      playTone('move');
+      renderAll();
+    }
+
+    // =========================================================================
+    // HTML5 DRAG-AND-DROP HANDLERS
+    // =========================================================================
+    function bindCardDragEvents(cardEl, itemId) {
+      cardEl.addEventListener('dragstart', (e) => {
+        state.draggedItemId = itemId;
+        e.dataTransfer.setData('text/plain', itemId);
+        e.dataTransfer.effectAllowed = 'move';
+        cardEl.classList.add('opacity-50', 'scale-[0.98]');
+      });
+
+      cardEl.addEventListener('dragend', () => {
+        state.draggedItemId = null;
+        cardEl.classList.remove('opacity-50', 'scale-[0.98]');
+        clearDropZoneHighlights();
+      });
+    }
+
+    function clearDropZoneHighlights() {
+      document.getElementById('inScopeDropZone').classList.remove('drop-zone-active-in');
+      document.getElementById('externalDropZone').classList.remove('drop-zone-active-out');
+    }
+
+    function setupDropZones() {
+      const inZone = document.getElementById('inScopeDropZone');
+      const outZone = document.getElementById('externalDropZone');
+
+      inZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = 'move';
+        outZone.classList.remove('drop-zone-active-out');
+        inZone.classList.add('drop-zone-active-in');
+      });
+
+      inZone.addEventListener('dragleave', (e) => {
+        e.stopPropagation();
+        if (!inZone.contains(e.relatedTarget)) {
+          inZone.classList.remove('drop-zone-active-in');
+        }
+      });
+
+      inZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const itemId = e.dataTransfer.getData('text/plain') || state.draggedItemId;
+        clearDropZoneHighlights();
+        if (itemId) moveItem(itemId, 'in-scope');
+      });
+
+      outZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (!inZone.contains(e.target)) {
+          inZone.classList.remove('drop-zone-active-in');
+          outZone.classList.add('drop-zone-active-out');
+        }
+      });
+
+      outZone.addEventListener('dragleave', (e) => {
+        if (!outZone.contains(e.relatedTarget)) {
+          outZone.classList.remove('drop-zone-active-out');
+        }
+      });
+
+      outZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const itemId = e.dataTransfer.getData('text/plain') || state.draggedItemId;
+        clearDropZoneHighlights();
+        if (itemId) moveItem(itemId, 'external');
+      });
+    }
+
+    // =========================================================================
+    // REAL-TIME 3-METRIC DASHBOARD (+ SOFT WARM-AMBER "OVER CAP" PILL)
+    // =========================================================================
+    function updateMeters() {
+      const scenario = getScenario();
+      let totalCost = 0;
+      let totalWeeks = 0;
+      let totalRisk = 0;
+      let inScopeCount = 0;
+      let externalCount = 0;
+      let pendingCount = 0;
+
+      state.activeItems.forEach((item) => {
+        const zone = state.placements[item.id];
+        if (zone === 'in-scope') {
+          inScopeCount++;
+          totalCost += item.cost;
+          totalWeeks += item.weeks;
+          totalRisk += item.riskWeight;
+        } else if (zone === 'external') {
+          externalCount++;
+        } else {
+          pendingCount++;
+        }
+      });
+
+      // 1. Budget Meter + Non-Punitive Soft Warm-Amber "Over Cap" Pill
+      const cap = state.budgetCap;
+      const isOverCap = totalCost > cap;
+      const budgetRatio = (totalCost / cap) * 100;
+      const budgetBar = document.getElementById('budgetBar');
+      const budgetLabel = document.getElementById('budgetLabel');
+      const overCapBadge = document.getElementById('overCapBadge');
+      const budgetPillBox = document.getElementById('budgetPillBox');
+      const capShort = Number.isInteger(cap / 1000) ? `${cap / 1000}k` : `${(cap / 1000).toFixed(1)}k`;
+
+      budgetLabel.textContent = `${formatRM(totalCost)} / ${capShort}`;
+      budgetBar.style.width = `${Math.min(budgetRatio, 100)}%`;
+
+      budgetBar.className = 'h-full rounded-full transition-all duration-300 ';
+      budgetLabel.className = 'font-mono font-bold whitespace-nowrap ';
+
+      if (isOverCap) {
+        budgetBar.className += 'bg-amber-400 animate-pulse';
+        budgetLabel.className += 'text-amber-300';
+        overCapBadge.classList.remove('hidden');
+        budgetPillBox.classList.remove('border-slate-700/80');
+        budgetPillBox.classList.add('border-amber-400/70');
+      } else if (budgetRatio >= 85) {
+        budgetBar.className += 'bg-amber-400';
+        budgetLabel.className += 'text-amber-300';
+        overCapBadge.classList.add('hidden');
+        budgetPillBox.classList.remove('border-amber-400/70');
+        budgetPillBox.classList.add('border-slate-700/80');
+      } else {
+        budgetBar.className += 'bg-emerald-500';
+        budgetLabel.className += 'text-emerald-400';
+        overCapBadge.classList.add('hidden');
+        budgetPillBox.classList.remove('border-amber-400/70');
+        budgetPillBox.classList.add('border-slate-700/80');
+      }
+
+      // 2. Timeline Meter (Weeks)
+      const targetWeeks = scenario.timelineLimit;
+      const timelineRatio = (totalWeeks / targetWeeks) * 100;
+      const timelineBar = document.getElementById('timelineBar');
+      const timelineLabel = document.getElementById('timelineLabel');
+
+      timelineLabel.textContent = `${formatWeeks(totalWeeks)} / ${targetWeeks} wks`;
+      timelineBar.style.width = `${Math.min(timelineRatio, 100)}%`;
+
+      timelineBar.className = 'h-full rounded-full transition-all duration-300 ';
+      timelineLabel.className = 'font-mono font-bold ';
+      if (totalWeeks > targetWeeks) {
+        timelineBar.className += 'bg-amber-500 animate-pulse';
+        timelineLabel.className += 'text-amber-300';
+      } else if (timelineRatio >= 85) {
+        timelineBar.className += 'bg-amber-400';
+        timelineLabel.className += 'text-amber-300';
+      } else {
+        timelineBar.className += 'bg-emerald-500';
+        timelineLabel.className += 'text-emerald-400';
+      }
+
+      // 3. Scope Creep Risk Meter (%)
+      const clampedRisk = Math.min(totalRisk, 100);
+      const riskBar = document.getElementById('riskBar');
+      const riskLabel = document.getElementById('riskLabel');
+
+      riskLabel.textContent = `${clampedRisk}%`;
+      riskBar.style.width = `${clampedRisk}%`;
+
+      riskBar.className = 'h-full rounded-full transition-all duration-300 ';
+      riskLabel.className = 'font-mono font-bold ';
+      if (clampedRisk >= 50) {
+        riskBar.className += 'bg-amber-500 animate-pulse';
+        riskLabel.className += 'text-amber-300';
+      } else if (clampedRisk >= 25) {
+        riskBar.className += 'bg-amber-400';
+        riskLabel.className += 'text-amber-300';
+      } else {
+        riskBar.className += 'bg-emerald-500';
+        riskLabel.className += 'text-emerald-400';
+      }
+
+      // 4. Zone Counts & Pending Badge
+      const totalItems = state.activeItems.length;
+      const placedCount = inScopeCount + externalCount;
+      document.getElementById('placementProgressPill').textContent = `${placedCount} / ${totalItems} Placed`;
+      document.getElementById('inScopeCountLabel').textContent = `${inScopeCount} use case${inScopeCount === 1 ? '' : 's'} inside`;
+      document.getElementById('externalCountLabel').textContent = `${externalCount} item${externalCount === 1 ? '' : 's'} outside`;
+
+      const pendingBadge = document.getElementById('pendingBadge');
+      if (pendingCount === 0) {
+        pendingBadge.textContent = 'All Classified ✓';
+        pendingBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0';
+      } else {
+        pendingBadge.textContent = `${pendingCount} Pending`;
+        pendingBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0';
+      }
+    }
+
+    // =========================================================================
+    // RENDER LEFT PANEL (PUNCHY SCANNABLE CHAT REQUEST CARDS)
+    // =========================================================================
+    function renderChatCards() {
+      const container = document.getElementById('requestCardsList');
+      container.innerHTML = '';
+
+      state.activeItems.forEach((item, index) => {
+        const zone = state.placements[item.id];
+        const card = document.createElement('div');
+
+        if (zone === 'pending') {
+          card.draggable = true;
+          card.dataset.itemId = item.id;
+          const rushClasses = item.isRushRequest
+            ? 'border-amber-400 bg-amber-50/60 hover:border-amber-600'
+            : 'border-slate-200 bg-white hover:border-indigo-400';
+          const arrivalAnim = item.justArrived ? ' animate-rush-arrival' : '';
+
+          card.className =
+            `group border rounded-xl p-2.5 shadow-sm hover:shadow-md transition-all cursor-grab active:cursor-grabbing select-none ${rushClasses}${arrivalAnim}`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-slate-300 group-hover:text-indigo-500 transition shrink-0" title="Drag onto canvas">
+                  <svg class="w-3.5 h-3.5" width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M7 4a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7 8.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7 13a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/>
+                  </svg>
+                </span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded truncate ${item.isRushRequest ? 'bg-amber-200 text-amber-950' : 'bg-slate-100 text-slate-600'}">
+                  REQ #${index + 1} · ${escapeHtml(item.categoryHint)}
+                </span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  ${formatWeeks(item.weeks)}w
+                </span>
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md ${item.cost >= 15000 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-700'}">
+                  ${formatRM(item.cost)}
+                </span>
+              </div>
+            </div>
+
+            <h3 class="text-xs sm:text-[13px] font-bold text-slate-900 leading-snug mb-0.5">
+              ${escapeHtml(item.title)}
+            </h3>
+            <p class="text-[11px] text-slate-500 italic leading-snug mb-2">
+              ${escapeHtml(item.quote)}
+            </p>
+
+            <div class="flex items-center gap-2 pt-1.5 border-t border-slate-200/70">
+              <button type="button" data-action="in-scope"
+                class="flex-1 py-1 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 hover:border-indigo-600 text-[11px] font-bold transition flex items-center justify-center gap-1">
+                <span>＋</span> In-Scope
+              </button>
+              <button type="button" data-action="external"
+                class="flex-1 py-1 px-2 rounded-lg bg-amber-50 hover:bg-amber-600 text-amber-800 hover:text-white border border-amber-200 hover:border-amber-600 text-[11px] font-bold transition flex items-center justify-center gap-1">
+                <span>↗</span> External
+              </button>
+            </div>
+          `;
+
+          bindCardDragEvents(card, item.id);
+
+          card.querySelector('[data-action="in-scope"]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            moveItem(item.id, 'in-scope');
+          });
+          card.querySelector('[data-action="external"]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            moveItem(item.id, 'external');
+          });
+        } else {
+          const isIn = zone === 'in-scope';
+          card.className =
+            'bg-slate-100/80 border border-dashed border-slate-300 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <span class="font-semibold text-slate-500 line-through truncate block">${escapeHtml(item.title)}</span>
+              <span class="text-[10px] font-bold ${isIn ? 'text-indigo-600' : 'text-amber-700'}">
+                Placed in: ${isIn ? 'System Boundary (In-Scope)' : 'External Environment (Excluded)'}
+              </span>
+            </div>
+            <button type="button" class="shrink-0 text-[11px] font-semibold text-slate-500 hover:text-slate-900 px-2 py-0.5 rounded-lg hover:bg-white border border-transparent hover:border-slate-200 transition">
+              ↩ Undo
+            </button>
+          `;
+          card.querySelector('button').addEventListener('click', () => moveItem(item.id, 'pending'));
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // RENDER RIGHT PANEL (DIAGRAM CANVAS CARDS WITH EXCLUDED STRIKETHROUGH)
+    // =========================================================================
+    function renderCanvasCards() {
+      const inContainer = document.getElementById('inScopeCardsContainer');
+      const outContainer = document.getElementById('externalCardsContainer');
+
+      inContainer.innerHTML = '';
+      outContainer.innerHTML = '';
+
+      const inItems = state.activeItems.filter((i) => state.placements[i.id] === 'in-scope');
+      const outItems = state.activeItems.filter((i) => state.placements[i.id] === 'external');
+
+      if (inItems.length === 0) {
+        inContainer.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center text-center py-4 px-3 border-2 border-dashed border-indigo-200 rounded-xl bg-indigo-50/30 text-indigo-400">
+            <svg class="w-6 h-6 mb-1 opacity-70 shrink-0" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+            <p class="text-xs font-semibold text-indigo-700">Drop In-Scope Use Cases Here</p>
+          </div>
+        `;
+      } else {
+        inItems.forEach((item) => inContainer.appendChild(createCanvasCardElement(item, 'in-scope')));
+      }
+
+      if (outItems.length === 0) {
+        outContainer.innerHTML = `
+          <div class="col-span-full flex items-center justify-center text-center py-2.5 px-3 border border-dashed border-amber-300 rounded-xl bg-white/60 text-amber-700/80">
+            <p class="text-xs font-medium">
+              Drop <strong>External Actors, 3rd-Party APIs, or Scope Creep Traps</strong> here (effort excluded)
+            </p>
+          </div>
+        `;
+      } else {
+        outItems.forEach((item) => outContainer.appendChild(createCanvasCardElement(item, 'external')));
+      }
+    }
+
+    function createCanvasCardElement(item, zone) {
+      const card = document.createElement('div');
+      card.draggable = true;
+      card.dataset.itemId = item.id;
+
+      const isInScope = zone === 'in-scope';
+      const valResult = state.validationResults[item.id];
+
+      let stateClasses = isInScope
+        ? 'bg-indigo-50/70 border-indigo-300 hover:border-indigo-500'
+        : 'bg-white border-amber-300 hover:border-amber-500';
+
+      let statusBadgeHtml = '';
+
+      if (valResult) {
+        if (valResult.isCorrect) {
+          stateClasses = 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-200';
+          statusBadgeHtml = `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">
+              ✓ Well Placed
+            </span>
+          `;
+        } else {
+          stateClasses = 'bg-amber-50 border-amber-500 ring-2 ring-amber-200 animate-gentle-nudge';
+          const revisitText = item.isScopeCreepTrap && isInScope
+            ? '💡 Scope Trap — Move Out'
+            : '↻ Revisit Boundary';
+          statusBadgeHtml = `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-600 text-white">
+              ${revisitText}
+            </span>
+          `;
+        }
+      }
+
+      const umlTag = isInScope
+        ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-white border border-indigo-200 px-1.5 py-0.5 rounded-full">
+             <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Use Case
+           </span>`
+        : `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100/80 border border-amber-200 px-1.5 py-0.5 rounded-md">
+             ${item.isRushRequest ? '⚡ Rush · Out' : 'External / Out'}
+           </span>`;
+
+      // Visual Strikethrough + "Excluded" tag when placed in External Environment
+      const metricsHtml = isInScope
+        ? `
+          <span class="font-mono text-[10px] font-bold text-indigo-700 bg-white/90 px-1.5 py-0.5 rounded border border-indigo-200">
+            ${formatWeeks(item.weeks)}w
+          </span>
+          <span class="font-mono text-[10px] font-bold text-slate-700 bg-white/90 px-1.5 py-0.5 rounded border border-slate-200">
+            ${formatRM(item.cost)}
+          </span>
+        `
+        : `
+          <span class="font-mono text-[10px] font-semibold text-slate-400 line-through decoration-slate-400 decoration-2 bg-slate-100/80 px-1.5 py-0.5 rounded border border-slate-200/80" title="Excluded from active Timeline & Budget">
+            ${formatWeeks(item.weeks)}w · ${formatRM(item.cost)}
+          </span>
+          <span class="px-1.5 py-0.5 rounded bg-slate-200/90 text-slate-700 text-[9px] font-extrabold uppercase tracking-wider">
+            Excluded
+          </span>
+        `;
+
+      card.className = `rounded-xl border-2 p-2.5 shadow-sm transition-all cursor-grab active:cursor-grabbing select-none flex flex-col justify-between gap-1.5 ${stateClasses}`;
+
+      const targetZone = isInScope ? 'external' : 'in-scope';
+      const toggleLabel = isInScope ? 'Move Outside ↗' : 'Move Inside ↙';
+
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1 flex-wrap">
+            ${umlTag}
+            <div class="flex items-center gap-1 flex-wrap justify-end">
+              ${statusBadgeHtml}
+              ${metricsHtml}
+            </div>
+          </div>
+          <h4 class="text-xs font-bold text-slate-900 leading-snug">
+            ${escapeHtml(item.title)}
+          </h4>
+          ${valResult ? `
+            <p class="text-[11px] mt-1 leading-snug font-medium ${valResult.isCorrect ? 'text-emerald-800' : 'text-amber-900'}">
+              ${escapeHtml(item.explanation)}
+            </p>
+            ${!valResult.isCorrect ? `
+              <button type="button" data-action="open-rule"
+                class="mt-1 inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-700 hover:text-indigo-900 underline decoration-indigo-300 underline-offset-2 transition">
+                See Ch. 4 Visual Rule →
+              </button>
+            ` : ''}
+          ` : ''}
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
+          <button type="button" data-action="toggle"
+            class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-slate-200 text-slate-700 transition">
+            ${toggleLabel}
+          </button>
+          <button type="button" data-action="return" title="Return to Client Chat"
+            class="text-[11px] font-semibold text-slate-500 hover:text-indigo-700 px-1.5 py-0.5 rounded transition">
+            ↩ Chat
+          </button>
+        </div>
+      `;
+
+      bindCardDragEvents(card, item.id);
+
+      card.querySelector('[data-action="toggle"]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        moveItem(item.id, targetZone);
+      });
+      card.querySelector('[data-action="return"]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        moveItem(item.id, 'pending');
+      });
+
+      const ruleBtn = card.querySelector('[data-action="open-rule"]');
+      if (ruleBtn) {
+        ruleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openVisualRulesModal();
+        });
+      }
+
+      return card;
+    }
+
+    function renderAll() {
+      renderChatCards();
+      renderCanvasCards();
+      updateMeters();
+    }
+
+    // =========================================================================
+    // PREDICTION VS. REALITY EVALUATION ENGINE
+    // =========================================================================
+    function evaluatePredictionVsReality(scenario, externalPlacedInside, corePlacedOutside, totalInScopeCost, totalInScopeWeeks) {
+      const predicted = state.selectedPrediction;
+      const extCount = externalPlacedInside.length;
+      const coreCount = corePlacedOutside.length;
+
+      let realityKey = 'balanced';
+      let realityLabel = `Balanced Scope — ${formatRM(totalInScopeCost)} / ${formatRM(state.budgetCap)} cap · ${formatWeeks(totalInScopeWeeks)} / ${scenario.timelineLimit} wks`;
+
+      if (extCount > 0 && coreCount === 0) {
+        realityKey = 'over-scoped';
+        realityLabel = `Over-Scoped (${extCount} external/trap item${extCount > 1 ? 's' : ''} inside → ${formatRM(totalInScopeCost)} & ${formatWeeks(totalInScopeWeeks)} wks)`;
+      } else if (coreCount > 0 && extCount === 0) {
+        realityKey = 'under-scoped';
+        realityLabel = `Incomplete System (${coreCount} core workflow${coreCount > 1 ? 's' : ''} placed outside the boundary)`;
+      } else if (extCount > 0 && coreCount > 0) {
+        realityKey = 'mixed';
+        realityLabel = `Mixed Boundary Gaps (${extCount} external/trap inside & ${coreCount} core workflow${coreCount > 1 ? 's' : ''} outside)`;
+      }
+
+      const matched = predicted === realityKey;
+      let explanation = '';
+
+      if (matched) {
+        if (realityKey === 'balanced') {
+          if (totalInScopeCost > state.budgetCap) {
+            explanation =
+              `Spot-on boundary prediction! Your technical scope is cleanly balanced, though your simulated ${formatRM(state.budgetCap)} Max Budget Cap is tighter than the ${formatRM(totalInScopeCost)} core cost—try raising the slider or phasing a feature.`;
+          } else {
+            explanation =
+              `Spot-on prediction! Your boundary keeps every core Mamak Express use case inside while isolating external systems and scope traps outside, finishing within ${formatWeeks(totalInScopeWeeks)} weeks and ${formatRM(state.budgetCap)}.`;
+          }
+        } else if (realityKey === 'over-scoped') {
+          explanation =
+            'Great architectural instinct! You accurately predicted that pulling external services or scope traps inside inflates cost, timeline, and scope creep—move those highlighted cards outside to balance the scope.';
+        } else {
+          explanation =
+            'Sharp diagnosis! You rightly noticed that placing core restaurant workflows outside leaves the system incomplete—move those highlighted use cases inside the boundary.';
+        }
+      } else {
+        if (realityKey === 'balanced') {
+          explanation =
+            'Good news—your boundary is actually better than you predicted! Every core workflow is safely inside and all external actors/traps are outside, giving you a Balanced Scope.';
+        } else if (realityKey === 'over-scoped') {
+          if (predicted === 'balanced') {
+            explanation =
+              'Close, and a very common modeling trap! One or more external systems or scope-creep items slipped inside the boundary, pushing up cost and timeline—move the warm amber cards below outside.';
+          } else {
+            explanation =
+              'Good thinking to check for boundary issues! All your core workflows are safely inside, while the real issue is external items or scope traps pulled inside—move those highlighted cards outside.';
+          }
+        } else if (realityKey === 'under-scoped') {
+          if (predicted === 'balanced') {
+            explanation =
+              'You kept scope creep away nicely, though a core Mamak Express workflow ended up outside the boundary! Bringing those essential internal features inside will complete your system.';
+          } else {
+            explanation =
+              'You avoided budget overrun cleanly! Instead of scope creep, one or more core internal workflows were placed outside the boundary—try moving them inside.';
+          }
+        } else {
+          if (predicted === 'balanced') {
+            explanation =
+              'Getting closer! Right now your diagram has a mix of both issues—some external/trap items sit inside while core workflows sit outside—use the supportive audit notes below to swap them.';
+          } else {
+            explanation =
+              'Nice catch spotting one half of the challenge! Your layout currently has both external items inside AND core workflows left outside—adjust the warm amber cards below to reach a Balanced Scope.';
+          }
+        }
+      }
+
+      return {
+        matched,
+        predictedKey: predicted,
+        predictedLabel: `${PREDICTION_META[predicted].code}: ${PREDICTION_META[predicted].shortLabel}`,
+        realityKey,
+        realityLabel,
+        explanation
+      };
+    }
+
+    // =========================================================================
+    // AUTOMATED BOUNDARY VALIDATION + ADAPTIVE PROGRESSION HINT
+    // =========================================================================
+    function buildAdaptiveSuggestionHtml(scenario, isPerfect) {
+      const levelKey = scenario.id;
+
+      if (isPerfect || state.levelSuccesses[levelKey] >= 2) {
+        if (scenario.nextLevel) {
+          const nextTitle = SCENARIOS[scenario.nextLevel].title;
+          return `<span>🚀</span> <span>Next Step: Ready to level up? Try <strong>${escapeHtml(nextTitle)}</strong> or complete <strong>🧠 Quick Recall &amp; Study Note</strong> first!</span>`;
+        }
+        return `<span>🏆</span> <span>All Tiers Mastered! Complete <strong>🧠 Quick Recall &amp; Study Note</strong> below to grab your Chapter 4 exam summary.</span>`;
+      }
+
+      if (state.levelMisses[levelKey] >= 2) {
+        if (levelKey !== 'level1') {
+          return `<span>🧭</span> <span>Gentle Suggestion: Review <strong>💡 Ch. 4 Visual Rules</strong> above or warm up on <strong>Basic (Level 1)</strong> anytime—zero XP penalties!</span>`;
+        }
+        return `<span>🧭</span> <span>Gentle Suggestion: Click <strong>💡 Ch. 4 Visual Rules</strong> above to compare internal Use Cases vs. External Systems before retrying.</span>`;
+      }
+
+      return '';
+    }
+
+    function validateBoundary() {
+      const scenario = getScenario();
+      const unplaced = state.activeItems.filter((i) => state.placements[i.id] === 'pending');
+
+      if (unplaced.length > 0) {
+        playTone('nudge');
+        showAlertBanner(
+          'warning',
+          `${unplaced.length} Request${unplaced.length > 1 ? 's' : ''} Still Ready to Place`,
+          'Drag or tap all remaining requests from Encik Farid\'s chat into the System Boundary or External Environment before validating.'
+        );
+        return;
+      }
+
+      if (!state.selectedPrediction) {
+        playTone('nudge');
+        promptUserToPredictFirst();
+        return;
+      }
+
+      document.getElementById('predictInlinePrompt').classList.add('hidden');
+
+      let correctCount = 0;
+      let earnedXpNow = 0;
+      let scopeCreepTrapped = false;
+      let totalInScopeCost = 0;
+      let totalInScopeWeeks = 0;
+      const externalPlacedInside = [];
+      const corePlacedOutside = [];
+
+      state.validationResults = {};
+      state.hasValidated = true;
+
+      state.activeItems.forEach((item) => {
+        const placed = state.placements[item.id];
+        const isCorrect = placed === item.correctZone;
+        state.validationResults[item.id] = { isCorrect };
+
+        if (placed === 'in-scope') {
+          totalInScopeCost += item.cost;
+          totalInScopeWeeks += item.weeks;
+          if (item.isScopeCreepTrap) scopeCreepTrapped = true;
+          if (item.correctZone === 'external') externalPlacedInside.push(item);
+        } else if (placed === 'external' && item.correctZone === 'in-scope') {
+          corePlacedOutside.push(item);
+        }
+
+        if (isCorrect) {
+          correctCount++;
+          if (!state.rewardedItems.has(item.id)) {
+            state.rewardedItems.add(item.id);
+            earnedXpNow += 25;
+          }
+        }
+      });
+
+      const predictionOutcome = evaluatePredictionVsReality(
+        scenario,
+        externalPlacedInside,
+        corePlacedOutside,
+        totalInScopeCost,
+        totalInScopeWeeks
+      );
+
+      let predictionBonusAwardedNow = false;
+      if (predictionOutcome.matched && !state.rewardedPredictions.has(scenario.id)) {
+        state.rewardedPredictions.add(scenario.id);
+        earnedXpNow += 25;
+        predictionBonusAwardedNow = true;
+      }
+
+      const totalCount = state.activeItems.length;
+      const isPerfect = correctCount === totalCount;
+      const isOverCap = totalInScopeCost > state.budgetCap;
+      const isOverTime = totalInScopeWeeks > scenario.timelineLimit;
+
+      // Update adaptive progression counters
+      if (isPerfect) {
+        state.levelSuccesses[scenario.id] = (state.levelSuccesses[scenario.id] || 0) + 1;
+      } else {
+        state.levelMisses[scenario.id] = (state.levelMisses[scenario.id] || 0) + 1;
+      }
+
+      const adaptiveHintHtml = buildAdaptiveSuggestionHtml(scenario, isPerfect);
+
+      if (isPerfect) {
+        if (!state.masteredLevels.has(scenario.id)) {
+          state.masteredLevels.add(scenario.id);
+          earnedXpNow += 50;
+        }
+        playTone('success');
+
+        if (isOverCap) {
+          showAlertBanner(
+            'info',
+            `Boundary Classified Accurately (${correctCount}/${totalCount}) — Tight Cap Trade-Off!`,
+            `All ${totalCount} items are in the right zone (${formatWeeks(totalInScopeWeeks)} / ${scenario.timelineLimit} wks), though core cost (${formatRM(totalInScopeCost)}) exceeds your custom ${formatRM(state.budgetCap)} cap.`,
+            adaptiveHintHtml
+          );
+          appendClientReaction(
+            `"Great analysis! Your boundary is 100% accurate, and you showed my tight ${formatRM(state.budgetCap)} cap can't cover ${formatRM(totalInScopeCost)} of core features—let's raise the cap or phase rollout!"`,
+            'success'
+          );
+        } else {
+          showAlertBanner(
+            'success',
+            `Boundary Mastered! (${correctCount}/${totalCount} Accurate)`,
+            `Clean scope within ${formatRM(totalInScopeCost)} / ${formatRM(state.budgetCap)} and ${formatWeeks(totalInScopeWeeks)} / ${scenario.timelineLimit} weeks. Inspect your UML diagram or try Quick Recall below!`,
+            adaptiveHintHtml
+          );
+          appendClientReaction(
+            `"Mantap, Analyst! On time (${formatWeeks(totalInScopeWeeks)} wks), within ${formatRM(state.budgetCap)}, and a crystal-clear system boundary!"`,
+            'success'
+          );
+        }
+      } else {
+        playTone('nudge');
+        const toRevisit = totalCount - correctCount;
+        showAlertBanner(
+          'warning',
+          `${toRevisit} Placement${toRevisit > 1 ? 's' : ''} to Refine (${correctCount}/${totalCount} Accurate)`,
+          'No XP lost! Check your Prediction vs. Reality reveal or click "See Ch. 4 Visual Rule →" on any highlighted item.',
+          adaptiveHintHtml
+        );
+
+        if (scopeCreepTrapped) {
+          appendClientReaction(
+            `"Good catch reviewing this! Keeping that ambitious scope-creep idea inside pushes us to ${formatRM(totalInScopeCost)} and ${formatWeeks(totalInScopeWeeks)} weeks—let's move it OUTSIDE!"`,
+            'supportive'
+          );
+        } else if (isOverCap || isOverTime) {
+          appendClientReaction(
+            `"Almost there! ${formatRM(totalInScopeCost)} / ${formatWeeks(totalInScopeWeeks)} weeks exceeds our constraints—check if a 3rd-party External System belongs OUTSIDE."`,
+            'supportive'
+          );
+        } else {
+          appendClientReaction(
+            `"On the right track! Make sure core Mamak Express workflows sit INSIDE our system boundary while external actors stay OUTSIDE."`,
+            'supportive'
+          );
+        }
+      }
+
+      if (earnedXpNow > 0) {
+        awardXP(earnedXpNow);
+      }
+
+      syncPredictionUI();
+      renderAll();
+      if (state.showUmlView) {
+        renderUmlUseCaseDiagram();
+      }
+      renderDiagnosticReport(correctCount, totalCount, isPerfect, predictionOutcome, predictionBonusAwardedNow);
+
+      document.getElementById('diagnosticPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderDiagnosticReport(correctCount, totalCount, isPerfect, predictionOutcome, bonusNow) {
+      const panel = document.getElementById('diagnosticPanel');
+      const list = document.getElementById('diagnosticList');
+      const scorePill = document.getElementById('auditScorePill');
+      const nextBtn = document.getElementById('nextLevelBtn');
+      const scenario = getScenario();
+
+      const revealBox = document.getElementById('predictionRevealBox');
+      const revealIcon = document.getElementById('revealIcon');
+      const revealHeading = document.getElementById('revealHeading');
+      const revealBadge = document.getElementById('revealBadge');
+      const revealPredictedText = document.getElementById('revealPredictedText');
+      const revealRealityText = document.getElementById('revealRealityText');
+      const revealExplanation = document.getElementById('revealExplanation');
+
+      revealBox.classList.remove(
+        'bg-emerald-50', 'border-emerald-300', 'text-emerald-950',
+        'bg-amber-50', 'border-amber-300', 'text-amber-950',
+        'bg-indigo-50', 'border-indigo-300', 'text-indigo-950'
+      );
+
+      if (predictionOutcome.matched) {
+        revealBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+        revealIcon.textContent = '✨';
+        revealHeading.textContent = 'Prediction vs. Reality: Accurate Prediction!';
+        revealBadge.textContent = bonusNow ? '+25 Bonus XP Awarded!' : '✓ Prediction Matched';
+        revealBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white';
+      } else {
+        revealBox.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+        revealIcon.textContent = '💡';
+        revealHeading.textContent = 'Prediction vs. Reality: Great Learning Moment';
+        revealBadge.textContent = 'No XP Penalty · Try Again';
+        revealBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white';
+      }
+
+      revealPredictedText.textContent = predictionOutcome.predictedLabel;
+      revealRealityText.textContent = predictionOutcome.realityLabel;
+      revealExplanation.textContent = predictionOutcome.explanation;
+
+      panel.classList.remove('hidden');
+      scorePill.textContent = `${correctCount} / ${totalCount} Well Placed`;
+      scorePill.className = isPerfect
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+
+      if (isPerfect && scenario.nextLevel) {
+        nextBtn.textContent = scenario.nextLabel;
+        nextBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+
+      list.innerHTML = '';
+      state.activeItems.forEach((item) => {
+        const res = state.validationResults[item.id];
+        const ok = res && res.isCorrect;
+        const row = document.createElement('div');
+        row.className = `p-2.5 rounded-xl border ${ok ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50/80 border-amber-200'}`;
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-0.5">
+            <span class="font-bold ${ok ? 'text-emerald-900' : 'text-amber-950'}">
+              ${ok ? '✓' : '↻'} ${escapeHtml(item.title)}
+            </span>
+          </div>
+          <p class="text-[11px] leading-snug ${ok ? 'text-emerald-800' : 'text-amber-900'}">
+            ${escapeHtml(item.explanation)}
+          </p>
+          ${!ok ? `
+            <button type="button" data-action="open-rule"
+              class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-700 hover:text-indigo-900 underline decoration-indigo-300 underline-offset-2 transition">
+              See Ch. 4 Visual Rule →
+            </button>
+          ` : ''}
+        `;
+
+        const ruleLink = row.querySelector('[data-action="open-rule"]');
+        if (ruleLink) {
+          ruleLink.addEventListener('click', openVisualRulesModal);
+        }
+
+        list.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // BOOTSTRAP EVENT LISTENERS ON DOM READY
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        setupDropZones();
+
+        // Scenario selector (Basic / Intermediate / Challenging)
+        document.getElementById('scenarioSelect').addEventListener('change', (e) => {
+          loadScenario(e.target.value);
+        });
+
+        // Parameter Control 1: Live Max Budget Cap Slider (RM 10,000 – RM 25,000)
+        document.getElementById('budgetCapSlider').addEventListener('input', (e) => {
+          state.budgetCap = Number(e.target.value);
+          syncBudgetCapDisplay();
+          updateMeters();
+        });
+
+        // Parameter Control 2: Simulate Mid-Project Scope Creep ("⚡ Client Rush Request")
+        document.getElementById('rushRequestBtn').addEventListener('click', triggerClientRushRequest);
+
+        // Predict First radio selector events
+        document.querySelectorAll('input[name="boundaryPrediction"]').forEach((radio) => {
+          radio.addEventListener('change', (e) => {
+            state.selectedPrediction = e.target.value;
+            hideAlertBanner();
+            syncPredictionUI();
+            playTone('move');
+          });
+        });
+
+        // Validate buttons (top canvas toolbar + Predict First footer)
+        document.getElementById('validateBtn').addEventListener('click', validateBoundary);
+        document.getElementById('validateFromPredictBtn').addEventListener('click', validateBoundary);
+
+        // One-Click UML Use Case Diagram Toggle
+        document.getElementById('toggleUmlBtn').addEventListener('click', () => {
+          playTone('move');
+          setUmlViewVisibility(!state.showUmlView);
+        });
+        document.getElementById('umlBackToCardsBtn').addEventListener('click', () => {
+          playTone('move');
+          setUmlViewVisibility(false);
+        });
+
+        // Step 5: Quick Recall & Study Note Modal Controls
+        const recallModal = document.getElementById('recallModal');
+        document.getElementById('openRecallBtn').addEventListener('click', () => {
+          playTone('move');
+          openRecallModal();
+        });
+        document.getElementById('closeRecallBtn').addEventListener('click', closeRecallModal);
+        document.getElementById('cancelRecallBtn').addEventListener('click', closeRecallModal);
+        document.getElementById('finishRecallBtn').addEventListener('click', closeRecallModal);
+        document.getElementById('submitRecallBtn').addEventListener('click', submitRecallQuiz);
+        document.getElementById('copyStudyNoteBtn').addEventListener('click', () => {
+          const noteText = document.getElementById('studyNoteText').textContent;
+          const copied = copyTextToClipboard(noteText);
+          const label = document.getElementById('copyStudyNoteLabel');
+          label.textContent = copied ? 'Copied ✓' : 'Select & Ctrl+C';
+          playTone('move');
+          setTimeout(() => {
+            label.textContent = 'Copy Note';
+          }, 2000);
+        });
+        recallModal.addEventListener('click', (e) => {
+          if (e.target === recallModal) closeRecallModal();
+        });
+
+        // Reset & Recall All buttons
+        const resetHandler = () => {
+          playTone('move');
+          loadScenario(state.currentLevel);
+        };
+        document.getElementById('resetBtn').addEventListener('click', resetHandler);
+        document.getElementById('recallAllBtn').addEventListener('click', resetHandler);
+
+        // Next Level progression button (Basic → Intermediate → Challenging)
+        document.getElementById('nextLevelBtn').addEventListener('click', () => {
+          const nextKey = getScenario().nextLevel;
+          if (!nextKey) return;
+          document.getElementById('scenarioSelect').value = nextKey;
+          loadScenario(nextKey);
+        });
+
+        // Dismiss inline alert banner
+        document.getElementById('dismissAlertBtn').addEventListener('click', hideAlertBanner);
+
+        // Ch. 4 Visual Rules Modal controls
+        const guideModal = document.getElementById('guideModal');
+        document.getElementById('openGuideBtn').addEventListener('click', openVisualRulesModal);
+        document.getElementById('closeGuideBtn').addEventListener('click', closeVisualRulesModal);
+        document.getElementById('closeGuideFooterBtn').addEventListener('click', closeVisualRulesModal);
+        guideModal.addEventListener('click', (e) => {
+          if (e.target === guideModal) closeVisualRulesModal();
+        });
+
+        // 3-Step Welcome Onboarding Tour controls & top-bar "?" button
+        const onboardingModal = document.getElementById('onboardingModal');
+        document.getElementById('openTourBtn').addEventListener('click', () => openOnboardingTour(0));
+        document.getElementById('skipTourTopBtn').addEventListener('click', closeOnboardingTour);
+        document.getElementById('skipTourFooterBtn').addEventListener('click', closeOnboardingTour);
+        document.getElementById('tourBackBtn').addEventListener('click', () => {
+          if (state.tourStep > 0) {
+            state.tourStep--;
+            renderTourStep();
+          }
+        });
+        document.getElementById('tourNextBtn').addEventListener('click', () => {
+          if (state.tourStep < TOUR_STEPS.length - 1) {
+            state.tourStep++;
+            renderTourStep();
+          } else {
+            closeOnboardingTour();
+          }
+        });
+        document.querySelectorAll('.tour-dot').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            state.tourStep = Number(dot.dataset.tourDot);
+            renderTourStep();
+          });
+        });
+        onboardingModal.addEventListener('click', (e) => {
+          if (e.target === onboardingModal) closeOnboardingTour();
+        });
+
+        // Escape key closes whichever modal is open (and always unblurs canvas)
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (!recallModal.classList.contains('hidden')) closeRecallModal();
+            if (!guideModal.classList.contains('hidden')) closeVisualRulesModal();
+            if (!onboardingModal.classList.contains('hidden')) closeOnboardingTour();
+          }
+        });
+
+        // Launch Basic (Level 1) & open concise 3-Step Welcome Tour
+        loadScenario('level1');
+        openOnboardingTour(0);
+      } catch (err) {
+        console.error('Simulator initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
